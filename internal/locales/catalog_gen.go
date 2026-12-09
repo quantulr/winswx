@@ -36,7 +36,9 @@ func In(locale string) Messages { return Messages{locale} }
 
 // Services says "Services"
 // in the language the app shows.
-func Services() string { return In(i18n.Locale()).Services() }
+func Services() string {
+	return i18n.Say(func(l string) string { return In(l).Services() })
+}
 
 // Services says "Services"
 // in the language of msgs.
@@ -46,7 +48,9 @@ func (msgs Messages) Services() string {
 
 // AddService says "Add Service"
 // in the language the app shows.
-func AddService() string { return In(i18n.Locale()).AddService() }
+func AddService() string {
+	return i18n.Say(func(l string) string { return In(l).AddService() })
+}
 
 // AddService says "Add Service"
 // in the language of msgs.
@@ -56,7 +60,9 @@ func (msgs Messages) AddService() string {
 
 // EditService says "Edit Service"
 // in the language the app shows.
-func EditService() string { return In(i18n.Locale()).EditService() }
+func EditService() string {
+	return i18n.Say(func(l string) string { return In(l).EditService() })
+}
 
 // EditService says "Edit Service"
 // in the language of msgs.
@@ -66,7 +72,9 @@ func (msgs Messages) EditService() string {
 
 // Refresh says "Refresh"
 // in the language the app shows.
-func Refresh() string { return In(i18n.Locale()).Refresh() }
+func Refresh() string {
+	return i18n.Say(func(l string) string { return In(l).Refresh() })
+}
 
 // Refresh says "Refresh"
 // in the language of msgs.
@@ -76,7 +84,9 @@ func (msgs Messages) Refresh() string {
 
 // NoServices says "No services yet."
 // in the language the app shows.
-func NoServices() string { return In(i18n.Locale()).NoServices() }
+func NoServices() string {
+	return i18n.Say(func(l string) string { return In(l).NoServices() })
+}
 
 // NoServices says "No services yet."
 // in the language of msgs.
@@ -86,7 +96,9 @@ func (msgs Messages) NoServices() string {
 
 // WinswMissing says "winsw.exe missing"
 // in the language the app shows.
-func WinswMissing() string { return In(i18n.Locale()).WinswMissing() }
+func WinswMissing() string {
+	return i18n.Say(func(l string) string { return In(l).WinswMissing() })
+}
 
 // WinswMissing says "winsw.exe missing"
 // in the language of msgs.
@@ -96,7 +108,9 @@ func (msgs Messages) WinswMissing() string {
 
 // Working says "Working…"
 // in the language the app shows.
-func Working() string { return In(i18n.Locale()).Working() }
+func Working() string {
+	return i18n.Say(func(l string) string { return In(l).Working() })
+}
 
 // Working says "Working…"
 // in the language of msgs.
@@ -106,7 +120,9 @@ func (msgs Messages) Working() string {
 
 // StatusChecking says "Checking…"
 // in the language the app shows.
-func StatusChecking() string { return In(i18n.Locale()).StatusChecking() }
+func StatusChecking() string {
+	return i18n.Say(func(l string) string { return In(l).StatusChecking() })
+}
 
 // StatusChecking says "Checking…"
 // in the language of msgs.
@@ -116,7 +132,9 @@ func (msgs Messages) StatusChecking() string {
 
 // StatusRunning says "Running"
 // in the language the app shows.
-func StatusRunning() string { return In(i18n.Locale()).StatusRunning() }
+func StatusRunning() string {
+	return i18n.Say(func(l string) string { return In(l).StatusRunning() })
+}
 
 // StatusRunning says "Running"
 // in the language of msgs.
@@ -126,7 +144,9 @@ func (msgs Messages) StatusRunning() string {
 
 // StatusStopped says "Stopped"
 // in the language the app shows.
-func StatusStopped() string { return In(i18n.Locale()).StatusStopped() }
+func StatusStopped() string {
+	return i18n.Say(func(l string) string { return In(l).StatusStopped() })
+}
 
 // StatusStopped says "Stopped"
 // in the language of msgs.
@@ -136,7 +156,9 @@ func (msgs Messages) StatusStopped() string {
 
 // StatusStarting says "Starting"
 // in the language the app shows.
-func StatusStarting() string { return In(i18n.Locale()).StatusStarting() }
+func StatusStarting() string {
+	return i18n.Say(func(l string) string { return In(l).StatusStarting() })
+}
 
 // StatusStarting says "Starting"
 // in the language of msgs.
@@ -146,7 +168,9 @@ func (msgs Messages) StatusStarting() string {
 
 // StatusStopping says "Stopping"
 // in the language the app shows.
-func StatusStopping() string { return In(i18n.Locale()).StatusStopping() }
+func StatusStopping() string {
+	return i18n.Say(func(l string) string { return In(l).StatusStopping() })
+}
 
 // StatusStopping says "Stopping"
 // in the language of msgs.
@@ -156,7 +180,9 @@ func (msgs Messages) StatusStopping() string {
 
 // StatusPaused says "Paused"
 // in the language the app shows.
-func StatusPaused() string { return In(i18n.Locale()).StatusPaused() }
+func StatusPaused() string {
+	return i18n.Say(func(l string) string { return In(l).StatusPaused() })
+}
 
 // StatusPaused says "Paused"
 // in the language of msgs.
@@ -166,7 +192,9 @@ func (msgs Messages) StatusPaused() string {
 
 // StatusNotInstalled says "Not installed"
 // in the language the app shows.
-func StatusNotInstalled() string { return In(i18n.Locale()).StatusNotInstalled() }
+func StatusNotInstalled() string {
+	return i18n.Say(func(l string) string { return In(l).StatusNotInstalled() })
+}
 
 // StatusNotInstalled says "Not installed"
 // in the language of msgs.
@@ -176,7 +204,9 @@ func (msgs Messages) StatusNotInstalled() string {
 
 // StatusUnknown says "Unknown"
 // in the language the app shows.
-func StatusUnknown() string { return In(i18n.Locale()).StatusUnknown() }
+func StatusUnknown() string {
+	return i18n.Say(func(l string) string { return In(l).StatusUnknown() })
+}
 
 // StatusUnknown says "Unknown"
 // in the language of msgs.
@@ -186,7 +216,9 @@ func (msgs Messages) StatusUnknown() string {
 
 // Start says "Start"
 // in the language the app shows.
-func Start() string { return In(i18n.Locale()).Start() }
+func Start() string {
+	return i18n.Say(func(l string) string { return In(l).Start() })
+}
 
 // Start says "Start"
 // in the language of msgs.
@@ -196,7 +228,9 @@ func (msgs Messages) Start() string {
 
 // Stop says "Stop"
 // in the language the app shows.
-func Stop() string { return In(i18n.Locale()).Stop() }
+func Stop() string {
+	return i18n.Say(func(l string) string { return In(l).Stop() })
+}
 
 // Stop says "Stop"
 // in the language of msgs.
@@ -206,7 +240,9 @@ func (msgs Messages) Stop() string {
 
 // Install says "Install"
 // in the language the app shows.
-func Install() string { return In(i18n.Locale()).Install() }
+func Install() string {
+	return i18n.Say(func(l string) string { return In(l).Install() })
+}
 
 // Install says "Install"
 // in the language of msgs.
@@ -216,7 +252,9 @@ func (msgs Messages) Install() string {
 
 // Restart says "Restart"
 // in the language the app shows.
-func Restart() string { return In(i18n.Locale()).Restart() }
+func Restart() string {
+	return i18n.Say(func(l string) string { return In(l).Restart() })
+}
 
 // Restart says "Restart"
 // in the language of msgs.
@@ -226,7 +264,9 @@ func (msgs Messages) Restart() string {
 
 // Uninstall says "Uninstall"
 // in the language the app shows.
-func Uninstall() string { return In(i18n.Locale()).Uninstall() }
+func Uninstall() string {
+	return i18n.Say(func(l string) string { return In(l).Uninstall() })
+}
 
 // Uninstall says "Uninstall"
 // in the language of msgs.
@@ -236,7 +276,9 @@ func (msgs Messages) Uninstall() string {
 
 // More says "More"
 // in the language the app shows.
-func More() string { return In(i18n.Locale()).More() }
+func More() string {
+	return i18n.Say(func(l string) string { return In(l).More() })
+}
 
 // More says "More"
 // in the language of msgs.
@@ -246,7 +288,9 @@ func (msgs Messages) More() string {
 
 // Edit says "Edit…"
 // in the language the app shows.
-func Edit() string { return In(i18n.Locale()).Edit() }
+func Edit() string {
+	return i18n.Say(func(l string) string { return In(l).Edit() })
+}
 
 // Edit says "Edit…"
 // in the language of msgs.
@@ -256,7 +300,9 @@ func (msgs Messages) Edit() string {
 
 // Delete says "Delete…"
 // in the language the app shows.
-func Delete() string { return In(i18n.Locale()).Delete() }
+func Delete() string {
+	return i18n.Say(func(l string) string { return In(l).Delete() })
+}
 
 // Delete says "Delete…"
 // in the language of msgs.
@@ -266,7 +312,9 @@ func (msgs Messages) Delete() string {
 
 // Cancel says "Cancel"
 // in the language the app shows.
-func Cancel() string { return In(i18n.Locale()).Cancel() }
+func Cancel() string {
+	return i18n.Say(func(l string) string { return In(l).Cancel() })
+}
 
 // Cancel says "Cancel"
 // in the language of msgs.
@@ -276,7 +324,9 @@ func (msgs Messages) Cancel() string {
 
 // Add says "Add"
 // in the language the app shows.
-func Add() string { return In(i18n.Locale()).Add() }
+func Add() string {
+	return i18n.Say(func(l string) string { return In(l).Add() })
+}
 
 // Add says "Add"
 // in the language of msgs.
@@ -286,7 +336,9 @@ func (msgs Messages) Add() string {
 
 // Save says "Save"
 // in the language the app shows.
-func Save() string { return In(i18n.Locale()).Save() }
+func Save() string {
+	return i18n.Say(func(l string) string { return In(l).Save() })
+}
 
 // Save says "Save"
 // in the language of msgs.
@@ -296,7 +348,9 @@ func (msgs Messages) Save() string {
 
 // Browse says "Browse…"
 // in the language the app shows.
-func Browse() string { return In(i18n.Locale()).Browse() }
+func Browse() string {
+	return i18n.Say(func(l string) string { return In(l).Browse() })
+}
 
 // Browse says "Browse…"
 // in the language of msgs.
@@ -306,7 +360,9 @@ func (msgs Messages) Browse() string {
 
 // DeleteAction says "Delete"
 // in the language the app shows.
-func DeleteAction() string { return In(i18n.Locale()).DeleteAction() }
+func DeleteAction() string {
+	return i18n.Say(func(l string) string { return In(l).DeleteAction() })
+}
 
 // DeleteAction says "Delete"
 // in the language of msgs.
@@ -316,7 +372,9 @@ func (msgs Messages) DeleteAction() string {
 
 // ServiceName says "Service name"
 // in the language the app shows.
-func ServiceName() string { return In(i18n.Locale()).ServiceName() }
+func ServiceName() string {
+	return i18n.Say(func(l string) string { return In(l).ServiceName() })
+}
 
 // ServiceName says "Service name"
 // in the language of msgs.
@@ -326,7 +384,9 @@ func (msgs Messages) ServiceName() string {
 
 // ArgumentsOptional says "Arguments (optional)"
 // in the language the app shows.
-func ArgumentsOptional() string { return In(i18n.Locale()).ArgumentsOptional() }
+func ArgumentsOptional() string {
+	return i18n.Say(func(l string) string { return In(l).ArgumentsOptional() })
+}
 
 // ArgumentsOptional says "Arguments (optional)"
 // in the language of msgs.
@@ -336,7 +396,9 @@ func (msgs Messages) ArgumentsOptional() string {
 
 // ServiceIDReadOnly says "The service ID cannot be changed"
 // in the language the app shows.
-func ServiceIDReadOnly() string { return In(i18n.Locale()).ServiceIDReadOnly() }
+func ServiceIDReadOnly() string {
+	return i18n.Say(func(l string) string { return In(l).ServiceIDReadOnly() })
+}
 
 // ServiceIDReadOnly says "The service ID cannot be changed"
 // in the language of msgs.
@@ -346,7 +408,9 @@ func (msgs Messages) ServiceIDReadOnly() string {
 
 // Language says "Language"
 // in the language the app shows.
-func Language() string { return In(i18n.Locale()).Language() }
+func Language() string {
+	return i18n.Say(func(l string) string { return In(l).Language() })
+}
 
 // Language says "Language"
 // in the language of msgs.
@@ -356,7 +420,9 @@ func (msgs Messages) Language() string {
 
 // DeleteTitle says "Delete “{name}”?"
 // in the language the app shows.
-func DeleteTitle(name string) string { return In(i18n.Locale()).DeleteTitle(name) }
+func DeleteTitle(name string) string {
+	return i18n.Say(func(l string) string { return In(l).DeleteTitle(name) })
+}
 
 // DeleteTitle says "Delete “{name}”?"
 // in the language of msgs.
@@ -366,7 +432,9 @@ func (msgs Messages) DeleteTitle(name string) string {
 
 // DeleteMessage says "This removes its configuration and logs from the services folder."
 // in the language the app shows.
-func DeleteMessage() string { return In(i18n.Locale()).DeleteMessage() }
+func DeleteMessage() string {
+	return i18n.Say(func(l string) string { return In(l).DeleteMessage() })
+}
 
 // DeleteMessage says "This removes its configuration and logs from the services folder."
 // in the language of msgs.
@@ -376,7 +444,9 @@ func (msgs Messages) DeleteMessage() string {
 
 // ServiceExists says "A service named {name} already exists."
 // in the language the app shows.
-func ServiceExists(name string) string { return In(i18n.Locale()).ServiceExists(name) }
+func ServiceExists(name string) string {
+	return i18n.Say(func(l string) string { return In(l).ServiceExists(name) })
+}
 
 // ServiceExists says "A service named {name} already exists."
 // in the language of msgs.
@@ -386,7 +456,9 @@ func (msgs Messages) ServiceExists(name string) string {
 
 // ErrNeedsName says "The service needs a name."
 // in the language the app shows.
-func ErrNeedsName() string { return In(i18n.Locale()).ErrNeedsName() }
+func ErrNeedsName() string {
+	return i18n.Say(func(l string) string { return In(l).ErrNeedsName() })
+}
 
 // ErrNeedsName says "The service needs a name."
 // in the language of msgs.
@@ -396,7 +468,9 @@ func (msgs Messages) ErrNeedsName() string {
 
 // ErrNameDots says "The service needs a name other than . or .."
 // in the language the app shows.
-func ErrNameDots() string { return In(i18n.Locale()).ErrNameDots() }
+func ErrNameDots() string {
+	return i18n.Say(func(l string) string { return In(l).ErrNameDots() })
+}
 
 // ErrNameDots says "The service needs a name other than . or .."
 // in the language of msgs.
@@ -406,7 +480,9 @@ func (msgs Messages) ErrNameDots() string {
 
 // ErrNameEndsInSpace says "The service name cannot start or end with a space."
 // in the language the app shows.
-func ErrNameEndsInSpace() string { return In(i18n.Locale()).ErrNameEndsInSpace() }
+func ErrNameEndsInSpace() string {
+	return i18n.Say(func(l string) string { return In(l).ErrNameEndsInSpace() })
+}
 
 // ErrNameEndsInSpace says "The service name cannot start or end with a space."
 // in the language of msgs.
@@ -416,7 +492,9 @@ func (msgs Messages) ErrNameEndsInSpace() string {
 
 // ErrNameChars says "The service name cannot contain path separators or the characters : * ? < > |"
 // in the language the app shows.
-func ErrNameChars() string { return In(i18n.Locale()).ErrNameChars() }
+func ErrNameChars() string {
+	return i18n.Say(func(l string) string { return In(l).ErrNameChars() })
+}
 
 // ErrNameChars says "The service name cannot contain path separators or the characters : * ? < > |"
 // in the language of msgs.
@@ -426,7 +504,9 @@ func (msgs Messages) ErrNameChars() string {
 
 // ErrNameControl says "The service name cannot contain control characters."
 // in the language the app shows.
-func ErrNameControl() string { return In(i18n.Locale()).ErrNameControl() }
+func ErrNameControl() string {
+	return i18n.Say(func(l string) string { return In(l).ErrNameControl() })
+}
 
 // ErrNameControl says "The service name cannot contain control characters."
 // in the language of msgs.
@@ -436,7 +516,9 @@ func (msgs Messages) ErrNameControl() string {
 
 // ErrNameReserved says "The service name is reserved on Windows."
 // in the language the app shows.
-func ErrNameReserved() string { return In(i18n.Locale()).ErrNameReserved() }
+func ErrNameReserved() string {
+	return i18n.Say(func(l string) string { return In(l).ErrNameReserved() })
+}
 
 // ErrNameReserved says "The service name is reserved on Windows."
 // in the language of msgs.
@@ -446,7 +528,9 @@ func (msgs Messages) ErrNameReserved() string {
 
 // ErrExecutable says "The executable is required."
 // in the language the app shows.
-func ErrExecutable() string { return In(i18n.Locale()).ErrExecutable() }
+func ErrExecutable() string {
+	return i18n.Say(func(l string) string { return In(l).ErrExecutable() })
+}
 
 // ErrExecutable says "The executable is required."
 // in the language of msgs.
@@ -456,7 +540,9 @@ func (msgs Messages) ErrExecutable() string {
 
 // ErrServicesDir says "The services directory is not available."
 // in the language the app shows.
-func ErrServicesDir() string { return In(i18n.Locale()).ErrServicesDir() }
+func ErrServicesDir() string {
+	return i18n.Say(func(l string) string { return In(l).ErrServicesDir() })
+}
 
 // ErrServicesDir says "The services directory is not available."
 // in the language of msgs.
@@ -466,7 +552,9 @@ func (msgs Messages) ErrServicesDir() string {
 
 // ErrNoConfig says "This service has no WinSW configuration file."
 // in the language the app shows.
-func ErrNoConfig() string { return In(i18n.Locale()).ErrNoConfig() }
+func ErrNoConfig() string {
+	return i18n.Say(func(l string) string { return In(l).ErrNoConfig() })
+}
 
 // ErrNoConfig says "This service has no WinSW configuration file."
 // in the language of msgs.
@@ -476,7 +564,9 @@ func (msgs Messages) ErrNoConfig() string {
 
 // ViewLogs says "View Logs…"
 // in the language the app shows.
-func ViewLogs() string { return In(i18n.Locale()).ViewLogs() }
+func ViewLogs() string {
+	return i18n.Say(func(l string) string { return In(l).ViewLogs() })
+}
 
 // ViewLogs says "View Logs…"
 // in the language of msgs.
@@ -486,7 +576,9 @@ func (msgs Messages) ViewLogs() string {
 
 // Logs says "Logs"
 // in the language the app shows.
-func Logs() string { return In(i18n.Locale()).Logs() }
+func Logs() string {
+	return i18n.Say(func(l string) string { return In(l).Logs() })
+}
 
 // Logs says "Logs"
 // in the language of msgs.
@@ -496,7 +588,9 @@ func (msgs Messages) Logs() string {
 
 // NoLogs says "No log files yet."
 // in the language the app shows.
-func NoLogs() string { return In(i18n.Locale()).NoLogs() }
+func NoLogs() string {
+	return i18n.Say(func(l string) string { return In(l).NoLogs() })
+}
 
 // NoLogs says "No log files yet."
 // in the language of msgs.
@@ -506,7 +600,9 @@ func (msgs Messages) NoLogs() string {
 
 // LogsEmpty says "(empty)"
 // in the language the app shows.
-func LogsEmpty() string { return In(i18n.Locale()).LogsEmpty() }
+func LogsEmpty() string {
+	return i18n.Say(func(l string) string { return In(l).LogsEmpty() })
+}
 
 // LogsEmpty says "(empty)"
 // in the language of msgs.
@@ -516,7 +612,9 @@ func (msgs Messages) LogsEmpty() string {
 
 // LogsTruncated says "Showing the last 64 KB."
 // in the language the app shows.
-func LogsTruncated() string { return In(i18n.Locale()).LogsTruncated() }
+func LogsTruncated() string {
+	return i18n.Say(func(l string) string { return In(l).LogsTruncated() })
+}
 
 // LogsTruncated says "Showing the last 64 KB."
 // in the language of msgs.
@@ -526,7 +624,9 @@ func (msgs Messages) LogsTruncated() string {
 
 // Close says "Close"
 // in the language the app shows.
-func Close() string { return In(i18n.Locale()).Close() }
+func Close() string {
+	return i18n.Say(func(l string) string { return In(l).Close() })
+}
 
 // Close says "Close"
 // in the language of msgs.
@@ -536,7 +636,9 @@ func (msgs Messages) Close() string {
 
 // FirewallNoticeTitle says "Firewall settings"
 // in the language the app shows.
-func FirewallNoticeTitle() string { return In(i18n.Locale()).FirewallNoticeTitle() }
+func FirewallNoticeTitle() string {
+	return i18n.Say(func(l string) string { return In(l).FirewallNoticeTitle() })
+}
 
 // FirewallNoticeTitle says "Firewall settings"
 // in the language of msgs.
@@ -546,7 +648,9 @@ func (msgs Messages) FirewallNoticeTitle() string {
 
 // FirewallNoticeMessage says "If a service accepts connections from other computers, run the service's executable manually once and Windows will as…"
 // in the language the app shows.
-func FirewallNoticeMessage() string { return In(i18n.Locale()).FirewallNoticeMessage() }
+func FirewallNoticeMessage() string {
+	return i18n.Say(func(l string) string { return In(l).FirewallNoticeMessage() })
+}
 
 // FirewallNoticeMessage says "If a service accepts connections from other computers, run the service's executable manually once and Windows will as…"
 // in the language of msgs.
@@ -556,7 +660,9 @@ func (msgs Messages) FirewallNoticeMessage() string {
 
 // FirewallNoticeAction says "Open Firewall Settings"
 // in the language the app shows.
-func FirewallNoticeAction() string { return In(i18n.Locale()).FirewallNoticeAction() }
+func FirewallNoticeAction() string {
+	return i18n.Say(func(l string) string { return In(l).FirewallNoticeAction() })
+}
 
 // FirewallNoticeAction says "Open Firewall Settings"
 // in the language of msgs.
@@ -566,7 +672,9 @@ func (msgs Messages) FirewallNoticeAction() string {
 
 // GotIt says "Got it"
 // in the language the app shows.
-func GotIt() string { return In(i18n.Locale()).GotIt() }
+func GotIt() string {
+	return i18n.Say(func(l string) string { return In(l).GotIt() })
+}
 
 // GotIt says "Got it"
 // in the language of msgs.
