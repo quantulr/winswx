@@ -87,7 +87,6 @@ var (
 	cardStyle = s.Of(
 		s.Width(cardWidth), s.Height(cardHeight), s.Gap(10), s.Padding(14), s.Radius(12),
 		s.Justify(s.SpaceBetween),
-		s.Background(s.Palette.Surface),
 		s.Shadow(s.BoxShadow{Y: 2, Blur: 8, Color: s.RGBA(0, 0, 0, 0.16)}),
 		s.Hover(s.Y(-1), s.Shadow(s.BoxShadow{Y: 6, Blur: 20, Color: s.RGBA(0, 0, 0, 0.24)})),
 		ui.Animate(&ui.Transition{Animation: ui.Snappy, Shadow: true, Pose: true, Colors: true}),
@@ -102,7 +101,6 @@ var (
 	)
 	menuPanelStyle = s.Of(
 		s.Padding(6), s.Radius(14), s.MinWidth(170),
-		s.Background(s.Palette.Background),
 		s.BorderWidth(1), s.BorderColor(s.Palette.Border),
 		s.Shadow(s.BoxShadow{Y: 8, Blur: 20, Color: s.RGBA(0, 0, 0, 0.35)}),
 		ui.Animate(&ui.Transition{Animation: ui.Snappy, Opacity: true, Pose: true, Colors: true}),
@@ -110,6 +108,18 @@ var (
 		s.Exit(s.Opacity(0), s.Scale(0.97)),
 	)
 )
+
+// cardGlass is the glass of a service card: a faint tint comes over it
+// while the pointer is over the card.
+type cardGlass struct{}
+
+func (cardGlass) PaintMaterial(p *ui.Painter, box ui.Rect, radii [4]float32) {
+	tint := s.Transparent
+	if p.Hovered() {
+		tint = s.Palette.Text.Alpha(0.06)
+	}
+	glass.Glass{Tint: tint}.PaintMaterial(p, box, radii)
+}
 
 func (a *App) view() {
 	c := ui.Current()
@@ -215,7 +225,7 @@ func (a *App) serviceCard(i int, sv service, busy map[string]bool) {
 		label, color = locales.Working(), s.Palette.Accent
 	}
 	card := ui.Column().Style(cardStyle).Label(sv.name)
-	card.Material(glass.Glass{})
+	card.Material(cardGlass{})
 	card.Children(func() {
 		ui.Row().Style(s.Align(s.Center), s.Gap(10)).Children(func() {
 			initial := strings.ToUpper(string([]rune(sv.name)[0]))
@@ -295,6 +305,7 @@ func (a *App) serviceButtons(sv service, busy bool) {
 // and runs what it says.
 func (a *App) moreMenu(panel ui.Element, sv service, busy, installed, editable bool) {
 	panel.Style(menuPanelStyle)
+	panel.Material(glass.Glass{})
 	menuItem(editIcon, locales.Edit(), !busy && editable, func() {
 		a.moreOpen.Set(false)
 		a.openEditDialog(sv.name)
