@@ -35,16 +35,20 @@ func (a *App) rememberFirewallNotice() {
 
 // firewallNoticeAlert tells the user on first launch that a service that
 // accepts connections needs a rule in Windows Firewall.
-func (a *App) firewallNoticeAlert(c *ui.Context) {
-	if !a.firewallNotice {
-		return
-	}
-	switch ui.AlertDialog(c, &a.firewallNotice, locales.FirewallNoticeTitle(),
-		locales.FirewallNoticeMessage(), locales.FirewallNoticeAction(), locales.GotIt()) {
-	case -1:
-		return // still open
-	case 0:
-		c.OpenURL(firewallSettingsURL)
-	}
-	a.rememberFirewallNotice()
+func (a *App) firewallNoticeAlert() {
+	c := ui.Current()
+	ui.AlertDialog(a.firewallNotice,
+		locales.FirewallNoticeTitle(),
+		locales.FirewallNoticeMessage(),
+		ui.AlertButton{Label: locales.GotIt()},
+		ui.AlertButton{Label: locales.FirewallNoticeAction(), OnClick: func() {
+			c.OpenURL(firewallSettingsURL)
+		}},
+	)
+	// Closing the alert, by a button or Escape, marks it shown.
+	ui.Watch(a.firewallNotice.Get, func(open, prev bool) {
+		if prev && !open {
+			a.rememberFirewallNotice()
+		}
+	})
 }

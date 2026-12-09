@@ -42,16 +42,17 @@ func TestOpenLogs(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	a := &App{dir: dir}
+	a := newApp()
+	a.dir = dir
 	a.openLogsDialog("demo")
-	if a.dialog != dialogLogs {
+	if a.dialog.Peek() != dialogLogs {
 		t.Fatal("the logs dialog did not open")
 	}
-	if a.logsFile != "demo.out.log" {
-		t.Fatalf("selected %q, want the output log", a.logsFile)
+	if a.logsFile.Peek() != "demo.out.log" {
+		t.Fatalf("selected %q, want the output log", a.logsFile.Peek())
 	}
-	if !strings.Contains(a.logsText, "last line") {
-		t.Errorf("the log tail %q does not hold the last line", a.logsText)
+	if !strings.Contains(a.logsText.Peek(), "last line") {
+		t.Errorf("the log tail %q does not hold the last line", a.logsText.Peek())
 	}
 	tt := ui.NewTester(a.view, 480, 360)
 	if !tt.HasText("last line") {
@@ -59,13 +60,13 @@ func TestOpenLogs(t *testing.T) {
 	}
 
 	// Choosing the other segment reads the other log.
-	a.logsTab = 2 // demo.err.log, the third option
+	a.logsTab.Set(2) // demo.err.log, the third option
 	tt.Frame()
-	if a.logsFile != "demo.err.log" {
-		t.Fatalf("the segmented control chose %q", a.logsFile)
+	if a.logsFile.Peek() != "demo.err.log" {
+		t.Fatalf("the segmented control chose %q", a.logsFile.Peek())
 	}
-	if !strings.Contains(a.logsText, "error line") {
-		t.Errorf("the error log tail = %q", a.logsText)
+	if !strings.Contains(a.logsText.Peek(), "error line") {
+		t.Errorf("the error log tail = %q", a.logsText.Peek())
 	}
 }
 
@@ -87,7 +88,8 @@ func TestLogsKeepHeight(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	a := &App{dir: dir}
+	a := newApp()
+	a.dir = dir
 	a.openLogsDialog("demo")
 	tt := ui.NewTester(a.view, 480, 360)
 	tt.Advance(300 * time.Millisecond)
@@ -95,7 +97,7 @@ func TestLogsKeepHeight(t *testing.T) {
 	if !ok {
 		t.Fatal("Close not found")
 	}
-	a.logsTab = 2 // demo.err.log, empty
+	a.logsTab.Set(2) // demo.err.log, empty
 	tt.Frame()
 	after, ok := tt.Find(locales.Close())
 	if !ok {
@@ -117,22 +119,25 @@ func TestLogsSingleFile(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	a := &App{dir: dir}
+	a := newApp()
+	a.dir = dir
 	a.openLogsDialog("demo")
 	want := []string{"demo.wrapper.log", "demo.out.log", "demo.err.log"}
-	if len(a.logsOptions) != len(want) {
-		t.Fatalf("options = %v, want %v", a.logsOptions, want)
+	got := a.logsOptions.Peek()
+	if len(got) != len(want) {
+		t.Fatalf("options = %v, want %v", got, want)
 	}
 	for i, name := range want {
-		if a.logsOptions[i] != name {
-			t.Errorf("option %d = %q, want %q", i, a.logsOptions[i], name)
+		if got[i] != name {
+			t.Errorf("option %d = %q, want %q", i, got[i], name)
 		}
 	}
-	if a.logsExisting[0] || a.logsExisting[1] || !a.logsExisting[2] {
-		t.Errorf("existing = %v, want only the error log", a.logsExisting)
+	existing := a.logsExisting.Peek()
+	if existing[0] || existing[1] || !existing[2] {
+		t.Errorf("existing = %v, want only the error log", existing)
 	}
-	if a.logsFile != "demo.err.log" || a.logsTab != 2 {
-		t.Errorf("chose %q at %d, want the error log", a.logsFile, a.logsTab)
+	if a.logsFile.Peek() != "demo.err.log" || a.logsTab.Peek() != 2 {
+		t.Errorf("chose %q at %d, want the error log", a.logsFile.Peek(), a.logsTab.Peek())
 	}
 
 	tt := ui.NewTester(a.view, 480, 360)
@@ -151,10 +156,11 @@ func TestLogsNoFiles(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(dir, "demo"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	a := &App{dir: dir}
+	a := newApp()
+	a.dir = dir
 	a.openLogsDialog("demo")
-	if a.logsFile != "" {
-		t.Fatalf("chose %q, want no log", a.logsFile)
+	if a.logsFile.Peek() != "" {
+		t.Fatalf("chose %q, want no log", a.logsFile.Peek())
 	}
 	tt := ui.NewTester(a.view, 480, 360)
 	if !tt.HasText(locales.NoLogs()) {
@@ -178,12 +184,13 @@ func TestLogsWrapperDefault(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	a := &App{dir: dir}
+	a := newApp()
+	a.dir = dir
 	a.openLogsDialog("demo")
-	if a.logsFile != "demo.wrapper.log" || a.logsTab != 0 {
-		t.Fatalf("chose %q at %d, want the wrapper log", a.logsFile, a.logsTab)
+	if a.logsFile.Peek() != "demo.wrapper.log" || a.logsTab.Peek() != 0 {
+		t.Fatalf("chose %q at %d, want the wrapper log", a.logsFile.Peek(), a.logsTab.Peek())
 	}
-	if !strings.Contains(a.logsText, "demo.wrapper.log") {
-		t.Errorf("the tail = %q", a.logsText)
+	if !strings.Contains(a.logsText.Peek(), "demo.wrapper.log") {
+		t.Errorf("the tail = %q", a.logsText.Peek())
 	}
 }

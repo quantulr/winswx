@@ -6,9 +6,9 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
 
 	"github.com/egoist/mygo"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,31 +23,38 @@ const (
 	dialogLogs
 )
 
+// dialogPanelStyle is how the panel of a dialog appears and leaves.
+var dialogPanelStyle = s.Of(
+	ui.Animate(&ui.Transition{Animation: ui.Snappy, Opacity: true, Pose: true, Colors: true}),
+	s.Enter(s.Opacity(0), s.Scale(0.96)),
+	s.Exit(s.Opacity(0), s.Scale(0.96)),
+)
+
 // addService creates a service directory and its WinSW configuration from
 // the fields of the Add Service dialog.
 func (a *App) addService() bool {
-	name := a.newName // not trimmed: a name with spaces at its ends is refused
-	exe := strings.TrimSpace(a.newExe)
-	args := strings.TrimSpace(a.newArgs)
+	name := a.newName.Get() // not trimmed: a name with spaces at its ends is refused
+	exe := strings.TrimSpace(a.newExe.Get())
+	args := strings.TrimSpace(a.newArgs.Get())
 	if msg := validateServiceName(name); msg != "" {
-		a.dlgErr = msg
+		a.dlgErr.Set(msg)
 		return false
 	}
 	if exe == "" {
-		a.dlgErr = locales.ErrExecutable()
+		a.dlgErr.Set(locales.ErrExecutable())
 		return false
 	}
 	if a.dir == "" {
-		a.dlgErr = locales.ErrServicesDir()
+		a.dlgErr.Set(locales.ErrServicesDir())
 		return false
 	}
 	dir := filepath.Join(a.dir, name)
 	if _, err := os.Stat(dir); err == nil {
-		a.dlgErr = locales.ServiceExists(name)
+		a.dlgErr.Set(locales.ServiceExists(name))
 		return false
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		a.dlgErr = err.Error()
+		a.dlgErr.Set(err.Error())
 		return false
 	}
 	config := filepath.Join(dir, name+".xml")
@@ -57,108 +64,95 @@ func (a *App) addService() bool {
 	}
 	if err != nil {
 		_ = os.RemoveAll(dir) // do not leave half a service behind
-		a.dlgErr = err.Error()
+		a.dlgErr.Set(err.Error())
 		return false
 	}
-	a.dlgErr = ""
-	a.newName, a.newExe, a.newArgs = "", "", ""
+	a.dlgErr.Set("")
+	a.newName.Set("")
+	a.newExe.Set("")
+	a.newArgs.Set("")
 	a.load()
 	return true
 }
 
-// dialogView shows the Add or Edit Service form, easing it in and out.
-func (a *App) dialogView(c *ui.Context) {
-	if a.dialog == dialogNone {
-		return
-	}
-	a.dlgOpen = true
-	t := c.Theme()
-	winW, winH := c.Size()
-	w := min(360, max(160, winW-80)) // the panel keeps 20 DIP of padding aside
-	ui.DialogBase(c, &a.dlgOpen, func(backdrop, panel ui.Element) {
-		anim := ui.Animation{Duration: 160 * time.Millisecond, Ease: ui.EaseOut}
-		target := a.dlgTarget
-		p := panel.AnimateTo("in", target, anim)
-		dim := backdrop.AnimateTo("dim", target, anim)
-		if a.dlgFresh {
-			// An animated value starts at its first target: show the
-			// dialog at zero for a frame, then ease it in on the next.
-			a.dlgFresh = false
-			a.dlgTarget = 1
-			c.Invalidate()
-		}
-		p = min(1, max(0, p))
-		backdrop.Background(ui.RGBA(0, 0, 0, 0.4*dim))
-		panel.Padding(t.Space(5)).Gap(t.Space(3)).Radius(t.Space(2.5)).
-			Background(t.Background).
-			MaxWidth(winW-t.Space(10)).MaxHeight(winH-t.Space(10)).
-			Shadow(0, 10*p, 30*p, 0, ui.RGBA(0, 0, 0, 0.3*p)).
-			Scale(0.96+0.04*p, 0.96+0.04*p).Opacity(p)
-		if a.dialog == dialogLogs {
-			lw := min(800, max(320, winW-80))
-			a.logsForm(c, lw, winH)
+// dialogView shows the Add or Edit Service form, and the logs of a service.
+func (a *App) dialogView() {
+	ui.DialogBase(a.dlgOpen, func(backdrop, panel ui.Element) {
+		c := ui.Current()
+		backdrop.Style(s.Background(s.RGBA(0, 0, 0, 0.4)))
+		panel.Style(dialogPanelStyle,
+			s.Padding(20), s.Gap(12), s.Radius(10),
+			s.Background(s.Palette.Background),
+			s.MaxWidth(func() float32 { return c.Size().Get().Width - 40 }),
+			s.MaxHeight(func() float32 { return c.Size().Get().Height - 40 }),
+			s.Shadow(s.BoxShadow{Y: 10, Blur: 30, Color: s.RGBA(0, 0, 0, 0.3)}),
+		)
+		if a.dialog.Peek() == dialogLogs {
+			a.logsForm(c)
 		} else {
-			title, action := locales.AddService(), locales.Add()
-			if a.dialog == dialogEdit {
-				title, action = locales.EditService(), locales.Save()
-			}
-			ui.Text(c, title).FontSize(18).Bold()
-			name := ui.TextInput(c, &a.newName).Placeholder(locales.ServiceName()).
-				Label("Name").AutoFocus().Width(w)
-			if a.dialog == dialogEdit {
-				name.Disabled(true).Tooltip(locales.ServiceIDReadOnly())
-			}
-			var exe ui.Element
-			ui.Row(c).Gap(8).Width(w).Children(func() {
-				exe = ui.TextInput(c, &a.newExe).Placeholder(`C:\path\to\service.exe`).
-					Label("Executable").Grow(1)
-				if ui.Button(c, locales.Browse()).Cursor(ui.CursorPointer).Clicked() {
-					a.pickExecutable()
-				}
-			})
-			args := ui.TextInput(c, &a.newArgs).Placeholder(locales.ArgumentsOptional()).
-				Label("Arguments").Width(w)
-			if a.dlgErr != "" {
-				ui.Text(c, a.dlgErr).FontSize(12).TextColor(t.Danger).Wrap().Width(w)
-			}
-			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-				if ui.Button(c, locales.Cancel()).Clicked() {
-					a.closeDialog(c)
-				}
-				if ui.PrimaryButton(c, action).Clicked() ||
-					name.Submitted() || exe.Submitted() || args.Submitted() {
-					saved := false
-					if a.dialog == dialogEdit {
-						saved = a.saveService()
-					} else {
-						saved = a.addService()
-					}
-					if saved {
-						a.closeDialog(c)
-					}
-				}
-			})
-		}
-		// Faded away: take the dialog out of the tree.
-		if a.dlgTarget == 0 && p < 0.01 {
-			a.dialog = dialogNone
-			a.dlgOpen = false
+			a.serviceForm(c)
 		}
 	})
-	if !a.dlgOpen {
-		// A click outside or Escape closed it: ease it out.
-		a.closeDialog(c)
+}
+
+// serviceForm shows the fields of a service, and the errors of saving it.
+func (a *App) serviceForm(c *ui.Context) {
+	w := ui.Untrack(func() float32 { return min(360, max(160, c.Size().Get().Width-80)) })
+	title, action := locales.AddService(), locales.Add()
+	if a.dialog.Peek() == dialogEdit {
+		title, action = locales.EditService(), locales.Save()
+	}
+	ui.Text(title).Style(s.FontSize(18), s.FontWeight(s.Bold))
+	name := ui.TextInput(a.newName).Placeholder(locales.ServiceName())
+	name.OnSubmit(a.applyForm)
+	name.AutoFocus().Label("Name").Style(s.Width(w))
+	if a.dialog.Peek() == dialogEdit {
+		name.Disabled(true).Tooltip(locales.ServiceIDReadOnly())
+	}
+	ui.Row().Style(s.Gap(8), s.Width(w)).Children(func() {
+		exe := ui.TextInput(a.newExe).Placeholder(`C:\path\to\service.exe`)
+		exe.OnSubmit(a.applyForm)
+		exe.Label("Executable").Style(s.Grow(1))
+		ui.Button(locales.Browse()).Style(s.Cursor(s.CursorPointer)).OnClick(func() {
+			a.pickExecutable()
+		})
+	})
+	args := ui.TextInput(a.newArgs).Placeholder(locales.ArgumentsOptional())
+	args.OnSubmit(a.applyForm)
+	args.Label("Arguments").Style(s.Width(w))
+	ui.Show(func() bool { return a.dlgErr.Get() != "" }, func() {
+		ui.Text(func() string { return a.dlgErr.Get() }).
+			Style(s.FontSize(12), s.TextColor(s.Palette.Danger), s.Wrap(true), s.Width(w))
+	})
+	ui.Row().Style(s.Gap(8), s.Justify(s.End)).Children(func() {
+		ui.Button(locales.Cancel()).OnClick(func() {
+			a.dlgOpen.Set(false)
+		})
+		ui.PrimaryButton(action).OnClick(a.applyForm)
+	})
+}
+
+// applyForm saves the dialog's fields, and closes the dialog when saved.
+func (a *App) applyForm() {
+	saved := false
+	if a.dialog.Peek() == dialogEdit {
+		saved = a.saveService()
+	} else {
+		saved = a.addService()
+	}
+	if saved {
+		a.dlgOpen.Set(false)
 	}
 }
 
 // openAddDialog shows the form of a new service.
 func (a *App) openAddDialog() {
-	a.dialog = dialogAdd
-	a.dlgOpen = true
-	a.dlgTarget = 0
-	a.dlgFresh = true
-	a.dlgErr = ""
-	a.newName, a.newExe, a.newArgs = "", "", ""
+	a.dialog.Set(dialogAdd)
+	a.dlgErr.Set("")
+	a.newName.Set("")
+	a.newExe.Set("")
+	a.newArgs.Set("")
+	a.dlgOpen.Set(true)
 }
 
 // openEditDialog shows the form of an existing service, filled in from
@@ -166,12 +160,12 @@ func (a *App) openAddDialog() {
 func (a *App) openEditDialog(name string) {
 	config := serviceConfig(a.dir, name)
 	if config == "" {
-		a.opErr = name + ": " + locales.ErrNoConfig()
+		a.opErr.Set(name + ": " + locales.ErrNoConfig())
 		return
 	}
 	data, err := os.ReadFile(config)
 	if err != nil {
-		a.opErr = err.Error()
+		a.opErr.Set(err.Error())
 		return
 	}
 	var cfg struct {
@@ -179,52 +173,40 @@ func (a *App) openEditDialog(name string) {
 		Arguments  string `xml:"arguments"`
 	}
 	if err := xml.Unmarshal(data, &cfg); err != nil {
-		a.opErr = name + ": " + err.Error()
+		a.opErr.Set(name + ": " + err.Error())
 		return
 	}
-	a.dialog = dialogEdit
+	a.dialog.Set(dialogEdit)
 	a.editDir = name
-	a.dlgOpen = true
-	a.dlgTarget = 0
-	a.dlgFresh = true
-	a.dlgErr = ""
-	a.newName = name
-	a.newExe = cfg.Executable
-	a.newArgs = cfg.Arguments
-}
-
-// closeDialog keeps the dialog built while it eases out.
-func (a *App) closeDialog(c *ui.Context) {
-	if a.dlgTarget == 0 {
-		return
-	}
-	a.dlgOpen = true
-	a.dlgTarget = 0
-	c.Invalidate()
+	a.dlgErr.Set("")
+	a.newName.Set(name)
+	a.newExe.Set(cfg.Executable)
+	a.newArgs.Set(cfg.Arguments)
+	a.dlgOpen.Set(true)
 }
 
 // deleteAlert asks before removing a service and its files.
-func (a *App) deleteAlert(c *ui.Context) {
-	switch ui.AlertDialog(c, &a.confirmDelete, locales.DeleteTitle(a.deleting),
-		locales.DeleteMessage(), locales.Cancel(), locales.DeleteAction()) {
-	case 1:
-		a.deleteService()
-	}
+func (a *App) deleteAlert() {
+	ui.AlertDialog(a.confirmDelete,
+		func() string { return locales.DeleteTitle(a.deleting.Get()) },
+		locales.DeleteMessage(),
+		ui.AlertButton{Label: locales.Cancel()},
+		ui.AlertButton{Label: locales.DeleteAction(), Destructive: true, OnClick: a.deleteService})
 }
 
 // deleteService removes the directory of the service being deleted.
 func (a *App) deleteService() {
-	name := a.deleting
-	a.deleting = ""
+	name := a.deleting.Get()
+	a.deleting.Set("")
 	if name == "" || a.dir == "" || name == "." || name == ".." ||
 		strings.ContainsAny(name, `/\`) {
 		return
 	}
 	if err := os.RemoveAll(filepath.Join(a.dir, name)); err != nil {
-		a.opErr = err.Error()
+		a.opErr.Set(err.Error())
 		return
 	}
-	a.opErr = ""
+	a.opErr.Set("")
 	a.load()
 }
 
@@ -232,33 +214,35 @@ func (a *App) deleteService() {
 // Its ID never changes: the fields that shadow it are ignored.
 func (a *App) saveService() bool {
 	name := a.editDir
-	exe := strings.TrimSpace(a.newExe)
-	args := strings.TrimSpace(a.newArgs)
+	exe := strings.TrimSpace(a.newExe.Get())
+	args := strings.TrimSpace(a.newArgs.Get())
 	if exe == "" {
-		a.dlgErr = locales.ErrExecutable()
+		a.dlgErr.Set(locales.ErrExecutable())
 		return false
 	}
 	config := serviceConfig(a.dir, name)
 	if config == "" {
-		a.dlgErr = locales.ErrNoConfig()
+		a.dlgErr.Set(locales.ErrNoConfig())
 		return false
 	}
 	data, err := os.ReadFile(config)
 	if err != nil {
-		a.dlgErr = err.Error()
+		a.dlgErr.Set(err.Error())
 		return false
 	}
 	updated, err := updateServiceXML(data, name, exe, args)
 	if err != nil {
-		a.dlgErr = err.Error()
+		a.dlgErr.Set(err.Error())
 		return false
 	}
 	if err := os.WriteFile(config, updated, 0o644); err != nil {
-		a.dlgErr = err.Error()
+		a.dlgErr.Set(err.Error())
 		return false
 	}
-	a.dlgErr = ""
-	a.newName, a.newExe, a.newArgs = "", "", ""
+	a.dlgErr.Set("")
+	a.newName.Set("")
+	a.newExe.Set("")
+	a.newArgs.Set("")
 	a.load()
 	return true
 }
@@ -280,10 +264,10 @@ func (a *App) pickExecutable() {
 		win.Update(func() {
 			switch {
 			case err != nil:
-				a.dlgErr = err.Error()
+				a.dlgErr.Set(err.Error())
 			case len(paths) > 0:
-				a.newExe = paths[0]
-				a.dlgErr = ""
+				a.newExe.Set(paths[0])
+				a.dlgErr.Set("")
 			}
 		})
 	}()

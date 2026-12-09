@@ -15,45 +15,74 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// app is the state the window shows. Its view builds the interface from
-// it, on the main thread, whenever the window needs a frame: after input,
-// after Window.Update, and while something animates.
+// App is the state the window shows, in signals: the view builds the
+// interface from it once, and only what reads a signal changes with it.
 type App struct {
-	dir      string          // the services directory, in the user data directory
-	dataDir  string          // the user data directory, "" when unavailable
-	services []service       // the directories in dir: a service each
-	winsw    string          // the bundled WinSW executable, "" when it is missing
-	busy     map[string]bool // the services with a WinSW command running
-	opErr    string          // why the last operation failed
-	err      error           // why the services could not be read, if they could not
-	win      *mygo.Window    // the window, nil before it is made
-	queryGen int             // counts status queries, so a stale one is ignored
+	dir     string // the services directory, in the user data directory
+	dataDir string // the user data directory, "" when unavailable
 
-	dialog         dialogMode // the dialog that shows, none when closed
-	editDir        string     // the directory of the service being edited
-	moreName       string     // the service whose More menu is open
-	moreOpen       bool       // the More menu is built
-	moreTarget     float32    // 1 shown, 0 closing
-	moreFresh      bool       // seed the opening animation
-	deleting       string     // the service asked about for deletion
-	confirmDelete  bool       // the delete alert shows
-	firewallNotice bool       // the first-run firewall notice shows
-	logsDir        string     // the service whose logs the dialog shows
-	logsOptions    []string   // the log files the segmented control offers
-	logsExisting   []bool     // whether each option's file exists
-	logsFile       string     // the log file shown
-	logsText       string     // its tail
-	logsTrunc      bool       // the tail is not the whole file
-	logsErr        string     // why the logs could not be read
-	logsTab        int        // the log chosen in the segmented control
-	logsScroll     ui.ScrollState
-	dlgOpen        bool    // DialogBase's open flag
-	dlgTarget      float32 // 1 shown, 0 closing
-	dlgFresh       bool    // seed the opening animation
-	newName        string  // the name in the dialog
-	newExe         string  // the executable in the dialog
-	newArgs        string  // the arguments in the dialog
-	dlgErr         string  // why the dialog could not be saved
+	services *ui.Signal[[]service]       // the directories in dir: a service each
+	busy     *ui.Signal[map[string]bool] // the services with a WinSW command running
+	opErr    *ui.Signal[string]          // why the last operation failed
+	loadErr  *ui.Signal[string]          // why the services could not be read, "" when they could
+	winsw    *ui.Signal[string]          // the bundled WinSW executable, "" when it is missing
+	win      *mygo.Window                // the window, nil before it is made
+	queryGen int                         // counts status queries, so a stale one is ignored
+
+	dialog         *ui.Signal[dialogMode] // the dialog that shows, none when closed
+	editDir        string                 // the directory of the service being edited
+	moreName       *ui.Signal[string]     // the service whose More menu is open
+	moreOpen       *ui.Signal[bool]       // the More menu is open
+	deleting       *ui.Signal[string]     // the service asked about for deletion
+	confirmDelete  *ui.Signal[bool]       // the delete alert shows
+	firewallNotice *ui.Signal[bool]       // the first-run firewall notice shows
+
+	logsDir      *ui.Signal[string]   // the service whose logs the dialog shows
+	logsOptions  *ui.Signal[[]string] // the log files the segmented control offers
+	logsExisting *ui.Signal[[]bool]   // whether each option's file exists
+	logsFile     *ui.Signal[string]   // the log file shown
+	logsText     *ui.Signal[string]   // its tail
+	logsTrunc    *ui.Signal[bool]     // the tail is not the whole file
+	logsErr      *ui.Signal[string]   // why the logs could not be read
+	logsTab      *ui.Signal[int]      // the log chosen in the segmented control
+	logsScroll   *ui.ScrollState      // where the log shows, kept while its dialog reopens
+
+	dlgOpen *ui.Signal[bool]   // the dialog is open
+	dlgErr  *ui.Signal[string] // why the dialog could not be saved
+	newName *ui.Signal[string] // the name in the dialog
+	newExe  *ui.Signal[string] // the executable in the dialog
+	newArgs *ui.Signal[string] // the arguments in the dialog
+}
+
+// newApp returns the app with its signals, without loading anything.
+func newApp() *App {
+	return &App{
+		services:       ui.NewSignalFunc[[]service](nil, nil),
+		busy:           ui.NewSignalFunc[map[string]bool](nil, nil),
+		opErr:          ui.NewSignal(""),
+		loadErr:        ui.NewSignal(""),
+		winsw:          ui.NewSignal(""),
+		dialog:         ui.NewSignal(dialogNone),
+		moreName:       ui.NewSignal(""),
+		moreOpen:       ui.NewSignal(false),
+		deleting:       ui.NewSignal(""),
+		confirmDelete:  ui.NewSignal(false),
+		firewallNotice: ui.NewSignal(false),
+		logsDir:        ui.NewSignal(""),
+		logsOptions:    ui.NewSignalFunc[[]string](nil, nil),
+		logsExisting:   ui.NewSignalFunc[[]bool](nil, nil),
+		logsFile:       ui.NewSignal(""),
+		logsText:       ui.NewSignal(""),
+		logsTrunc:      ui.NewSignal(false),
+		logsErr:        ui.NewSignal(""),
+		logsTab:        ui.NewSignal(0),
+		logsScroll:     ui.NewScrollState(),
+		dlgOpen:        ui.NewSignal(false),
+		dlgErr:         ui.NewSignal(""),
+		newName:        ui.NewSignal(""),
+		newExe:         ui.NewSignal(""),
+		newArgs:        ui.NewSignal(""),
+	}
 }
 
 // winswExe returns the path of the WinSW executable that ships with the
@@ -82,35 +111,39 @@ func (a *App) load() {
 		entries, err = os.ReadDir(a.dir)
 	}
 	if err != nil {
-		a.err = err
-		a.services = nil
+		a.loadErr.Set(err.Error())
+		a.services.Set(nil)
 		return
 	}
-	a.err = nil
-	a.winsw = ""
+	a.loadErr.Set("")
+	winsw := ""
 	if exe, err := winswExe(); err == nil {
 		if info, err := os.Stat(exe); err == nil && !info.IsDir() {
-			a.winsw = exe
+			winsw = exe
 		}
 	}
-	known := make(map[string]serviceStatus, len(a.services))
-	for _, s := range a.services {
+	a.winsw.Set(winsw)
+	known := make(map[string]serviceStatus)
+	for _, s := range a.services.Peek() {
 		known[s.name] = s.status
 	}
-	a.services = a.services[:0]
+	list := make([]service, 0, len(entries))
 	for _, entry := range entries {
-		if entry.IsDir() {
-			name := entry.Name()
-			status, ok := known[name]
-			if !ok {
-				status = statusUnknown
-				if a.winsw != "" && serviceConfig(a.dir, name) != "" {
-					status = statusChecking
-				}
-			}
-			a.services = append(a.services, service{name: name, status: status})
+		if !entry.IsDir() {
+			continue
 		}
+		name := entry.Name()
+		config := serviceConfig(a.dir, name) != ""
+		status, ok := known[name]
+		if !ok {
+			status = statusUnknown
+			if winsw != "" && config {
+				status = statusChecking
+			}
+		}
+		list = append(list, service{name: name, status: status, hasConfig: config})
 	}
+	a.services.Set(list)
 	a.refreshStatuses()
 }
 
@@ -118,15 +151,17 @@ func (a *App) load() {
 // background: a query takes hundreds of milliseconds, and the view must
 // not wait for them.
 func (a *App) refreshStatuses() {
-	if a.win == nil || a.winsw == "" {
+	win := a.win
+	winsw := a.winsw.Peek()
+	if win == nil || winsw == "" {
 		return
 	}
 	a.queryGen++
 	gen := a.queryGen
-	winsw, win := a.winsw, a.win
-	names := make([]string, len(a.services))
-	configs := make([]string, len(a.services))
-	for i, s := range a.services {
+	list := a.services.Peek()
+	names := make([]string, len(list))
+	configs := make([]string, len(list))
+	for i, s := range list {
 		names[i] = s.name
 		configs[i] = serviceConfig(a.dir, s.name)
 	}
@@ -152,11 +187,15 @@ func (a *App) refreshStatuses() {
 			if gen != a.queryGen {
 				return // a newer query supersedes this one
 			}
-			for i := range a.services {
-				if s, ok := byName[a.services[i].name]; ok {
-					a.services[i].status = s
+			cur := a.services.Peek()
+			updated := make([]service, len(cur))
+			copy(updated, cur)
+			for i := range updated {
+				if s, ok := byName[updated[i].name]; ok {
+					updated[i].status = s
 				}
 			}
+			a.services.Set(updated)
 		})
 	}()
 }
@@ -176,13 +215,14 @@ func (a *App) serviceWinsw() (string, error) {
 	if _, err := os.Stat(dest); err == nil {
 		return dest, nil
 	}
-	if a.winsw == "" {
+	exe := a.winsw.Peek()
+	if exe == "" {
 		return "", errors.New("the bundled winsw.exe is missing")
 	}
 	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
 		return "", err
 	}
-	src, err := os.Open(a.winsw)
+	src, err := os.Open(exe)
 	if err != nil {
 		return "", err
 	}
@@ -209,37 +249,46 @@ func (a *App) serviceWinsw() (string, error) {
 }
 
 func (a *App) run(name, command string) {
-	if a.win == nil || a.winsw == "" || a.busy[name] {
+	win := a.win
+	if win == nil || a.winsw.Peek() == "" || a.busy.Peek()[name] {
 		return
 	}
 	config := serviceConfig(a.dir, name)
 	if config == "" {
-		a.opErr = name + ": " + locales.ErrNoConfig()
+		a.opErr.Set(name + ": " + locales.ErrNoConfig())
 		return
 	}
 	winsw, err := a.serviceWinsw()
 	if err != nil {
-		a.opErr = err.Error()
+		a.opErr.Set(err.Error())
 		return
 	}
-	if a.busy == nil {
-		a.busy = make(map[string]bool)
+	busy := a.busy.Peek()
+	next := make(map[string]bool, len(busy)+1)
+	for k, v := range busy {
+		next[k] = v
 	}
-	a.busy[name] = true
-	a.opErr = ""
-	win := a.win
-	win.Update(func() {}) // redraw with the service busy
+	next[name] = true
+	a.busy.Set(next)
+	a.opErr.Set("")
 	go func() {
 		cmd := exec.Command(winsw, command, config)
 		hideWindow(cmd)
 		out, err := cmd.CombinedOutput()
 		win.Update(func() {
-			delete(a.busy, name)
+			busy := a.busy.Peek()
+			next := make(map[string]bool, len(busy))
+			for k, v := range busy {
+				next[k] = v
+			}
+			delete(next, name)
+			a.busy.Set(next)
 			if err != nil {
-				a.opErr = name + " " + command + ": " + err.Error()
+				msg := name + " " + command + ": " + err.Error()
 				if line := firstLine(string(out)); line != "" {
-					a.opErr += ": " + line
+					msg += ": " + line
 				}
+				a.opErr.Set(msg)
 			}
 			a.load()
 		})
@@ -258,10 +307,10 @@ func firstLine(s string) string {
 
 // New returns the app, with its services loaded.
 func New() *App {
-	a := &App{}
+	a := newApp()
 	a.load()
-	if runtime.GOOS == "windows" && a.err == nil {
-		a.firewallNotice = !a.firewallNoticeSeen()
+	if runtime.GOOS == "windows" && a.loadErr.Peek() == "" {
+		a.firewallNotice.Set(!a.firewallNoticeSeen())
 	}
 	return a
 }

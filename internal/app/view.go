@@ -1,13 +1,14 @@
 package app
 
 import (
+	"fmt"
 	"mygo/internal/locales"
 	"strings"
-	"time"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/plugins/glass"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,8 +20,8 @@ const (
 )
 
 // statusLabel says a service's status in the app's language.
-func statusLabel(s serviceStatus) string {
-	switch s {
+func statusLabel(st serviceStatus) string {
+	switch st {
 	case statusChecking:
 		return locales.StatusChecking()
 	case statusRunning:
@@ -41,16 +42,16 @@ func statusLabel(s serviceStatus) string {
 
 // statusColor is the color that shows status: green running, grey
 // stopped, amber in between, red unknown.
-func statusColor(t *ui.Theme, s serviceStatus) ui.Color {
-	switch s {
+func statusColor(st serviceStatus) s.Color {
+	switch st {
 	case statusRunning:
-		return t.Success
+		return s.Palette.Success
 	case statusStopped, statusChecking:
-		return t.TextMuted
+		return s.Palette.TextMuted
 	case statusStarting, statusStopping, statusPaused, statusNotInstalled:
-		return t.Warning
+		return s.Palette.Warning
 	default:
-		return t.Danger
+		return s.Palette.Danger
 	}
 }
 
@@ -61,11 +62,11 @@ func petalWash(dark bool) (base, glow ui.LinearGradient) {
 	stops := func(hexes ...string) []ui.GradientStop {
 		out := make([]ui.GradientStop, len(hexes))
 		for i, h := range hexes {
-			out[i] = ui.GradientStop{Color: ui.Hex(h), At: float32(i) / float32(len(hexes)-1)}
+			out[i] = ui.GradientStop{Color: s.Hex(h), At: float32(i) / float32(len(hexes)-1)}
 		}
 		return out
 	}
-	glowOf := func(c ui.Color) ui.LinearGradient {
+	glowOf := func(c s.Color) ui.LinearGradient {
 		return ui.LinearGradient{Angle: 225, Oklab: true, Stops: []ui.GradientStop{
 			{Color: c, At: 0},
 			{Color: c.Alpha(0), At: 0.5},
@@ -74,176 +75,189 @@ func petalWash(dark bool) (base, glow ui.LinearGradient) {
 	if dark {
 		return ui.LinearGradient{Angle: 180, Oklab: true,
 				Stops: stops("#17141f", "#191620", "#1b1916")},
-			glowOf(ui.RGBA(120, 70, 120, 0.22))
+			glowOf(s.RGBA(120, 70, 120, 0.22))
 	}
 	return ui.LinearGradient{Angle: 180, Oklab: true,
 			Stops: stops("#ebe0f3", "#f3e7f1", "#f7eee4", "#f6efcf")},
-		glowOf(ui.RGBA(247, 220, 241, 0.75))
+		glowOf(s.RGBA(247, 220, 241, 0.75))
 }
 
-func (a *App) view(c *ui.Context) {
-	t := c.Theme()
+// The looks the view shares.
+var (
+	cardStyle = s.Of(
+		s.Width(cardWidth), s.Height(cardHeight), s.Gap(10), s.Padding(14), s.Radius(12),
+		s.Justify(s.SpaceBetween),
+		s.Background(s.Palette.Surface),
+		s.Shadow(s.BoxShadow{Y: 2, Blur: 8, Color: s.RGBA(0, 0, 0, 0.16)}),
+		s.Hover(s.Y(-1), s.Shadow(s.BoxShadow{Y: 6, Blur: 20, Color: s.RGBA(0, 0, 0, 0.24)})),
+		ui.Animate(&ui.Transition{Animation: ui.Snappy, Shadow: true, Pose: true, Colors: true}),
+	)
+	iconButton = s.Of(
+		s.Padding(6, 8), s.BorderWidth(0), s.Radius(10), s.Cursor(s.CursorPointer),
+	)
+	menuRowStyle = s.Of(
+		s.Gap(8), s.Align(s.Center), s.Padding(7, 10), s.Radius(9),
+		s.Cursor(s.CursorPointer),
+		s.Hover(s.Background(s.Palette.Accent.Alpha(0.16))),
+	)
+	menuPanelStyle = s.Of(
+		s.Padding(6), s.Radius(14), s.MinWidth(170),
+		s.Background(s.Palette.Background),
+		s.BorderWidth(1), s.BorderColor(s.Palette.Border),
+		s.Shadow(s.BoxShadow{Y: 8, Blur: 20, Color: s.RGBA(0, 0, 0, 0.35)}),
+		ui.Animate(&ui.Transition{Animation: ui.Snappy, Opacity: true, Pose: true, Colors: true}),
+		s.Enter(s.Opacity(0), s.Scale(0.97)),
+		s.Exit(s.Opacity(0), s.Scale(0.97)),
+	)
+)
+
+func (a *App) view() {
+	c := ui.Current()
+	dark := ui.Untrack(func() bool { return c.Theme().Dark })
 	// kero's petal wash, which the glass of the Refresh button bends and
 	// frosts.
-	base, glow := petalWash(t.Dark)
-	ui.Box(c).Fill().LinearGradient(base).Children(func() {
-		ui.Column(c).Fill().LinearGradient(glow).Children(func() {
+	base, glow := petalWash(dark)
+	ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), ui.GradientFill(base)).Children(func() {
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), ui.GradientFill(glow)).Children(func() {
 			// The view draws the title bar: a strip of glass under the
 			// window controls that drags the window.
 			bar := c.TitleBar()
-			ui.Row(c).Height(max(bar.Height, 32)).
-				Padding(0, bar.Right+20, 0, bar.Left+20).
-				AlignItems(ui.Center).DragWindow().Children(func() {
-				ui.Text(c, "winswx").FontSize(12).TextColor(t.TextMuted)
+			ui.Row().DragWindow().Style(s.Dynamic(func() s.Attr {
+				b := bar.Get()
+				return s.Of(s.Height(max(b.Height, 32)), s.Padding(0, b.Right+20, 0, b.Left+20), s.Align(s.Center))
+			})).Children(func() {
+				ui.Text("winswx").Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 			})
-			ui.Column(c).Grow(1).Gap(12).Padding(16, 20).Children(func() {
-				ui.Row(c).AlignItems(ui.Center).Gap(8).Children(func() {
-					ui.Text(c, locales.Services()).FontSize(20).Bold()
-					ui.Textf(c, "%d", len(a.services)).TextColor(t.TextMuted)
-					ui.Spacer(c).Grow(1)
-					add := ui.Button(c, "").Label(locales.AddService()).Tooltip(locales.AddService()).
-						Padding(6, 8).BorderWidth(0).Radius(10).Cursor(ui.CursorPointer).
+			ui.Column().Style(s.Grow(1), s.Gap(12), s.Padding(16, 20)).Children(func() {
+				ui.Row().Style(s.Align(s.Center), s.Gap(8)).Children(func() {
+					ui.Text(locales.Services()).Style(s.FontSize(20), s.FontWeight(s.Bold))
+					ui.Text(func() string { return fmt.Sprint(len(a.services.Get())) }).Style(s.TextColor(s.Palette.TextMuted))
+					ui.Spacer().Style(s.Grow(1))
+					ui.Button("").Label(locales.AddService()).Tooltip(locales.AddService()).Style(iconButton).
 						Material(glass.Glass{Interactive: true}).Children(func() {
-						ui.Icon(c, plusIcon).FontSize(16)
-					})
-					if add.Clicked() {
+						ui.Icon(plusIcon).Style(s.FontSize(16))
+					}).OnClick(func() {
 						a.openAddDialog()
-					}
-					refresh := ui.Button(c, "").Label(locales.Refresh()).Tooltip(locales.Refresh()).
-						Padding(6, 8).BorderWidth(0).Radius(10).Cursor(ui.CursorPointer).
-						Material(glass.Glass{Interactive: true}).Children(func() {
-						ui.Icon(c, refreshIcon).FontSize(16)
 					})
-					if refresh.Clicked() {
-						a.load()
-					}
-					language := ui.Button(c, "").Label(locales.Language()).Tooltip(locales.Language()).
-						Padding(6, 8).BorderWidth(0).Radius(10).Cursor(ui.CursorPointer).
+					ui.Button("").Label(locales.Refresh()).Tooltip(locales.Refresh()).Style(iconButton).
 						Material(glass.Glass{Interactive: true}).Children(func() {
-						ui.Icon(c, languageIcon).FontSize(16)
+						ui.Icon(refreshIcon).Style(s.FontSize(16))
+					}).OnClick(func() {
+						a.load()
+					})
+					language := ui.Button("").Label(locales.Language()).Tooltip(locales.Language()).Style(iconButton).
+						Material(glass.Glass{Interactive: true}).Children(func() {
+						ui.Icon(languageIcon).Style(s.FontSize(16))
 					})
 					language.Menu(func(m *ui.Menu) {
 						for _, tag := range mygo.App.Languages() {
-							if m.Item(i18n.Autonym(tag)).Checked(tag == mygo.App.Locale()).Chosen() {
+							tag := tag
+							m.Item(i18n.Autonym(tag)).Checked(tag == mygo.App.Locale()).OnClick(func() {
 								mygo.App.SetLocale(tag)
-							}
+							})
 						}
 					})
 				})
-				if a.opErr != "" {
-					ui.Text(c, a.opErr).FontSize(12).TextColor(t.Danger).Wrap()
-				}
-				switch {
-				case a.err != nil:
-					ui.Text(c, a.err.Error()).TextColor(t.Danger)
-				case len(a.services) == 0:
-					ui.Column(c).Grow(1).Center().Children(func() {
-						ui.Text(c, locales.NoServices()).TextColor(t.TextMuted)
-					})
-				default:
-					gap := t.Space(2)
-					winW, _ := c.Size()
-					avail := winW - 2*20 // the column's horizontal padding
-					cols := max(1, int((avail+gap)/(cardWidth+gap)))
-					tracks := make([]ui.Track, cols)
-					for i := range tracks {
-						tracks[i] = ui.Fixed(cardWidth)
+				ui.Dynamic(func() {
+					if opErr := a.opErr.Get(); opErr != "" {
+						ui.Text(opErr).Style(s.FontSize(12), s.TextColor(s.Palette.Danger), s.Wrap(true))
 					}
-					ui.Scroll(c).Grow(1).Children(func() {
-						ui.Grid(c).FillWidth().ColumnTracks(tracks...).Gap(gap).
-							Justify(ui.Start).Children(func() {
-							for i, s := range a.services {
-								a.serviceCard(c, i, s)
-							}
+					loadErr, services := a.loadErr.Get(), a.services.Get()
+					busy, winsw := a.busy.Get(), a.winsw.Get()
+					switch {
+					case loadErr != "":
+						ui.Text(loadErr).Style(s.TextColor(s.Palette.Danger))
+					case len(services) == 0:
+						ui.Column().Style(s.Grow(1), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+							ui.Text(locales.NoServices()).Style(s.TextColor(s.Palette.TextMuted))
 						})
-					})
-				}
-				ui.Row(c).AlignItems(ui.Center).Gap(8).Children(func() {
-					ui.Spacer(c).Grow(1)
-					if a.winsw == "" {
-						ui.Text(c, locales.WinswMissing()).TextColor(t.Danger).FontSize(12)
+					default:
+						gap := ui.Untrack(func() float32 { return c.Theme().Space(2) })
+						size := c.Size().Get()
+						avail := size.Width - 2*20 // the column's horizontal padding
+						cols := max(1, int((avail+gap)/(cardWidth+gap)))
+						tracks := make([]s.Track, cols)
+						for i := range tracks {
+							tracks[i] = s.Fixed(cardWidth)
+						}
+						ui.ScrollView().Style(s.Grow(1)).Children(func() {
+							ui.Box().Style(s.Width(s.Fill), s.Gap(gap), s.Justify(s.Start),
+								s.Columns(s.Tracks(tracks...))).Children(func() {
+								for i, sv := range services {
+									a.serviceCard(i, sv, busy)
+								}
+							})
+						})
 					}
+					ui.Row().Style(s.Align(s.Center), s.Gap(8)).Children(func() {
+						ui.Spacer().Style(s.Grow(1))
+						if winsw == "" {
+							ui.Text(locales.WinswMissing()).Style(s.TextColor(s.Palette.Danger), s.FontSize(12))
+						}
+					})
 				})
 			})
 		})
 	})
-	a.dialogView(c)
-	a.deleteAlert(c)
-	a.firewallNoticeAlert(c)
+	a.dialogView()
+	a.deleteAlert()
+	a.firewallNoticeAlert()
 }
 
 // serviceCard draws a service as a card in the grid, with its first
 // letter as a badge, its status under its name, and its actions below.
-func (a *App) serviceCard(c *ui.Context, i int, s service) {
-	t := c.Theme()
-	busy := a.busy[s.name]
-	status := s.status
+func (a *App) serviceCard(i int, sv service, busy map[string]bool) {
+	active := busy[sv.name]
+	status := sv.status
 	label := statusLabel(status)
-	color := statusColor(t, status)
-	if busy {
-		label, color = locales.Working(), t.Accent
+	color := statusColor(status)
+	if active {
+		label, color = locales.Working(), s.Palette.Accent
 	}
-	card := ui.Column(c).Width(cardWidth).Height(cardHeight).Label(s.name).
-		Gap(10).Padding(14).Radius(12).Justify(ui.SpaceBetween)
-	// The shadow deepens and a faint tint fades in as the pointer comes
-	// over the card, and both ease back as it leaves.
-	lift := float32(0)
-	tint := ui.Transparent
-	if card.Hovered() {
-		lift, tint = 1, t.Text.Alpha(0.06)
-	}
-	anim := ui.Animation{Duration: 160 * time.Millisecond, Ease: ui.EaseOut}
-	lift = card.AnimateTo("lift", lift, anim)
-	tint = card.AnimateColor("tint", tint, anim)
-	base, hovered := float32(0.07), float32(0.16)
-	if t.Dark {
-		base, hovered = 0.28, 0.48
-	}
-	card.Material(glass.Glass{Tint: tint})
-	card.Shadow(0, 2+6*lift, 8+16*lift, 0,
-		ui.RGBA(0, 0, 0, base+(hovered-base)*lift))
+	card := ui.Column().Style(cardStyle).Label(sv.name)
+	card.Material(glass.Glass{})
 	card.Children(func() {
-		ui.Row(c).AlignItems(ui.Center).Gap(10).Children(func() {
-			initial := strings.ToUpper(string([]rune(s.name)[0]))
+		ui.Row().Style(s.Align(s.Center), s.Gap(10)).Children(func() {
+			initial := strings.ToUpper(string([]rune(sv.name)[0]))
 			tint := avatarColor(i)
-			ui.Box(c).Width(34).Height(34).Radius(9).Center().
-				Background(tint.Alpha(0.16)).Children(func() {
-				ui.Text(c, initial).FontSize(16).Bold().TextColor(tint)
+			ui.Box().Style(s.Width(34), s.Height(34), s.Radius(9),
+				s.Align(s.Center), s.Justify(s.Center),
+				s.Background(tint.Alpha(0.16))).Children(func() {
+				ui.Text(initial).Style(s.FontSize(16), s.FontWeight(s.Bold), s.TextColor(tint))
 			})
-			ui.Column(c).Gap(2).Children(func() {
-				ui.Text(c, s.name).Bold().SingleLine()
-				ui.Row(c).AlignItems(ui.Center).Gap(5).Children(func() {
-					ui.Box(c).Width(7).Height(7).Radius(4).Background(color)
-					ui.Text(c, label).FontSize(12).TextColor(color).SingleLine()
+			ui.Column().Style(s.Gap(2)).Children(func() {
+				ui.Text(sv.name).Style(s.FontWeight(s.Bold), s.SingleLine(true))
+				ui.Row().Style(s.Align(s.Center), s.Gap(5)).Children(func() {
+					ui.Box().Style(s.Width(7), s.Height(7), s.Radius(4), s.Background(color))
+					ui.Text(label).Style(s.FontSize(12), s.TextColor(color), s.SingleLine(true))
 				})
 			})
 		})
-		a.serviceButtons(c, s, busy)
+		a.serviceButtons(sv, active)
+	})
+}
+
+// actionButton is a button with an icon before its label.
+func actionButton(primary bool, icon *ui.SVG, label string) ui.Element {
+	var b ui.Element
+	if primary {
+		b = ui.PrimaryButton(label)
+	} else {
+		b = ui.Button(label)
+	}
+	return b.Style(s.Gap(4)).Children(func() {
+		ui.Icon(icon).Style(s.FontSize(14))
 	})
 }
 
 // serviceButtons shows the actions of a service, by its status.
-// actionButton is a button with an icon before its label.
-func actionButton(c *ui.Context, primary bool, icon *ui.SVG, label string) ui.Element {
-	var b ui.Element
-	if primary {
-		b = ui.PrimaryButton(c, "")
-	} else {
-		b = ui.Button(c, "")
-	}
-	return b.Label(label).Gap(4).Children(func() {
-		ui.Icon(c, icon).FontSize(14)
-		ui.Text(c, label).SingleLine()
-	})
-}
-
-func (a *App) serviceButtons(c *ui.Context, s service, busy bool) {
-	installed := s.status == statusRunning || s.status == statusStopped ||
-		s.status == statusStarting || s.status == statusStopping || s.status == statusPaused
-	ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
+func (a *App) serviceButtons(sv service, busy bool) {
+	installed := sv.status == statusRunning || sv.status == statusStopped ||
+		sv.status == statusStarting || sv.status == statusStopping || sv.status == statusPaused
+	ui.Row().Style(s.Gap(6), s.Align(s.Center)).Children(func() {
 		label, command := "", ""
 		var icon *ui.SVG
-		switch s.status {
+		switch sv.status {
 		case statusRunning, statusPaused, statusStarting:
 			label, command, icon = locales.Stop(), "stop", stopIcon
 		case statusStopped:
@@ -252,116 +266,80 @@ func (a *App) serviceButtons(c *ui.Context, s service, busy bool) {
 			label, command, icon = locales.Install(), "install", installIcon
 		}
 		if label != "" {
-			b := actionButton(c, command != "stop", icon, label)
-			if b.Padding(3, 7).Cursor(ui.CursorPointer).Disabled(busy).Clicked() {
-				a.run(s.name, command)
-			}
-		}
-		editable := serviceConfig(a.dir, s.name) != ""
-		more := actionButton(c, false, moreIcon, locales.More()).
-			Padding(3, 7).Cursor(ui.CursorPointer).Disabled(busy)
-		if more.Clicked() {
-			if a.moreName == s.name && a.moreOpen {
-				a.closeMore(c)
-			} else {
-				a.moreName, a.moreOpen = s.name, true
-				a.moreTarget, a.moreFresh = 0, true
-			}
-		}
-		if a.moreName == s.name && a.moreOpen {
-			finished := false
-			ui.PopoverBase(c, more, &a.moreOpen, func(panel ui.Element) {
-				t := c.Theme()
-				anim := ui.Animation{Duration: 140 * time.Millisecond, Ease: ui.EaseOut}
-				p := panel.AnimateTo("in", a.moreTarget, anim)
-				if a.moreFresh {
-					a.moreFresh = false
-					a.moreTarget = 1
-					c.Invalidate()
-				}
-				p = min(1, max(0, p))
-				shade, edge := float32(0.35), float32(0.12)
-				if t.Dark {
-					shade, edge = 0.60, 0.18
-				}
-				panel.Padding(6).Radius(14).MinWidth(170).
-					Opacity(p).
-					Scale(0.97+0.03*p, 0.97+0.03*p).
-					Shadow(0, 8*p, 20*p, 0, ui.RGBA(0, 0, 0, shade*p)).
-					Border(1, t.Text.Alpha(edge*p)).
-					Material(glass.Glass{})
-				if menuItem(c, editIcon, locales.Edit(), !busy && editable) {
-					a.closeMore(c)
-					a.openEditDialog(s.name)
-				}
-				if menuItem(c, logsIcon, locales.ViewLogs(), !busy) {
-					a.closeMore(c)
-					a.openLogsDialog(s.name)
-				}
-				menuSeparator(c)
-				if menuItem(c, restartIcon, locales.Restart(), !busy && installed) {
-					a.closeMore(c)
-					a.run(s.name, "restart")
-				}
-				if menuItem(c, uninstallIcon, locales.Uninstall(), !busy && s.status == statusStopped) {
-					a.closeMore(c)
-					a.run(s.name, "uninstall")
-				}
-				menuSeparator(c)
-				if menuItem(c, trashIcon, locales.Delete(), !busy && !installed) {
-					a.closeMore(c)
-					a.deleting = s.name
-					a.confirmDelete = true
-				}
-				if a.moreTarget == 0 && p < 0.01 {
-					// Faded away: take it out of the tree.
-					a.moreOpen = false
-					a.moreName = ""
-					finished = true
-				}
+			b := actionButton(command != "stop", icon, label)
+			b.Style(s.Padding(3, 7), s.Cursor(s.CursorPointer)).Disabled(busy)
+			b.OnClick(func() {
+				a.run(sv.name, command)
 			})
-			if !a.moreOpen && !finished {
-				// A press outside or Escape closed it: ease it out.
-				a.moreOpen, a.moreTarget = true, 0
-				c.Invalidate()
-			}
 		}
+		editable := sv.hasConfig
+		more := actionButton(false, moreIcon, locales.More())
+		more.Style(s.Padding(3, 7), s.Cursor(s.CursorPointer)).Disabled(busy)
+		more.OnClick(func() {
+			if a.moreName.Peek() == sv.name && a.moreOpen.Peek() {
+				a.moreOpen.Set(false)
+			} else {
+				a.moreName.Set(sv.name)
+				a.moreOpen.Set(true)
+			}
+		})
+		ui.Show(func() bool { return a.moreName.Get() == sv.name }, func() {
+			ui.PopoverBase(more, a.moreOpen, func(panel ui.Element) {
+				a.moreMenu(panel, sv, busy, installed, editable)
+			}, ui.Placement{Side: ui.SideBottom, Offset: 6})
+		})
 	})
 }
 
-// closeMore eases the More menu out, keeping it built until it fades.
-func (a *App) closeMore(c *ui.Context) {
-	if a.moreTarget == 0 {
-		return // already closing
-	}
-	a.moreOpen = true
-	a.moreTarget = 0
-	c.Invalidate()
+// moreMenu fills the More menu of a service. Each row closes the menu
+// and runs what it says.
+func (a *App) moreMenu(panel ui.Element, sv service, busy, installed, editable bool) {
+	panel.Style(menuPanelStyle)
+	menuItem(editIcon, locales.Edit(), !busy && editable, func() {
+		a.moreOpen.Set(false)
+		a.openEditDialog(sv.name)
+	})
+	menuItem(logsIcon, locales.ViewLogs(), !busy, func() {
+		a.moreOpen.Set(false)
+		a.openLogsDialog(sv.name)
+	})
+	menuSeparator()
+	menuItem(restartIcon, locales.Restart(), !busy && installed, func() {
+		a.moreOpen.Set(false)
+		a.run(sv.name, "restart")
+	})
+	menuItem(uninstallIcon, locales.Uninstall(), !busy && sv.status == statusStopped, func() {
+		a.moreOpen.Set(false)
+		a.run(sv.name, "uninstall")
+	})
+	menuSeparator()
+	menuItem(trashIcon, locales.Delete(), !busy && !installed, func() {
+		a.moreOpen.Set(false)
+		a.deleting.Set(sv.name)
+		a.confirmDelete.Set(true)
+	})
 }
 
-// menuItem draws a row of the More menu, which it reports a click of. A
-// row that is disabled is muted and takes no click.
-func menuItem(c *ui.Context, icon *ui.SVG, label string, enabled bool) bool {
-	t := c.Theme()
-	row := ui.Row(c).Gap(8).AlignItems(ui.Center).Padding(7, 10).Radius(9).
-		Label(label)
-	fg := t.Text
+// menuItem draws a row of the More menu. A row that is disabled is muted
+// and takes no click.
+func menuItem(icon *ui.SVG, label string, enabled bool, onClick func()) {
+	row := ui.Row().Style(menuRowStyle).Label(label)
 	if enabled {
-		row.Cursor(ui.CursorPointer)
-		if row.Hovered() {
-			row.Background(t.Accent.Alpha(0.16))
-		}
+		row.OnClick(onClick)
 	} else {
-		fg = t.TextMuted.Alpha(0.7)
+		row.Disabled(true)
+	}
+	fg := s.Palette.Text
+	if !enabled {
+		fg = s.Palette.TextMuted.Alpha(0.7)
 	}
 	row.Children(func() {
-		ui.Icon(c, icon).FontSize(14).TextColor(fg)
-		ui.Text(c, label).FontSize(13).TextColor(fg).SingleLine()
+		ui.Icon(icon).Style(s.FontSize(14), s.TextColor(fg))
+		ui.Text(label).Style(s.FontSize(13), s.TextColor(fg), s.SingleLine(true))
 	})
-	return enabled && row.Clicked()
 }
 
 // menuSeparator draws a hairline between groups of rows.
-func menuSeparator(c *ui.Context) {
-	ui.Box(c).Height(1).Margin(4, 8).Background(c.Theme().Border.Alpha(0.7))
+func menuSeparator() {
+	ui.Box().Style(s.Height(1), s.Margin(4, 8), s.Background(s.Palette.Border.Alpha(0.7)))
 }

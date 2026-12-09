@@ -7,7 +7,7 @@ import (
 	"log"
 
 	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/plugins/updater/native"
+	"github.com/egoist/mygo/plugins/updater"
 
 	"mygo/internal/app"
 )
@@ -19,7 +19,7 @@ func main() {
 	}
 	// Check the signed releases for a newer version and install it. Each
 	// update window speaks the language the app shows when its check begins.
-	mygo.Use(native.Plugin)
+	mygo.Use(updater.Plugin)
 	a := app.New()
 	mygo.App.OnSecondInstance(func([]string, string) { a.Focus() })
 	mygo.App.WhenReady(a.OpenWindow)

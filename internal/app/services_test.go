@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,7 @@ func TestLoadServices(t *testing.T) {
 	mygo.App.SetPath(mygo.PathUserData, userData)
 	t.Cleanup(func() { mygo.App.SetPath(mygo.PathUserData, "") })
 
-	a := &App{}
+	a := newApp()
 	// The first load makes the services directory.
 	a.load()
 	servicesDir := filepath.Join(userData, "services")
@@ -33,12 +34,13 @@ func TestLoadServices(t *testing.T) {
 	}
 
 	a.load()
-	if len(a.services) != 2 || a.services[0].name != "caddy" || a.services[1].name != "mihomo" {
-		t.Fatalf("services %v, want [caddy mihomo]", a.services)
+	got := a.services.Peek()
+	if len(got) != 2 || got[0].name != "caddy" || got[1].name != "mihomo" {
+		t.Fatalf("services %v, want [caddy mihomo]", got)
 	}
 
 	tt := ui.NewTester(a.view, 480, 360)
-	for _, s := range a.services {
+	for _, s := range a.services.Peek() {
 		if !tt.HasText(s.name) {
 			t.Errorf("texts %q do not show service %q", tt.Texts(), s.name)
 		}
@@ -46,7 +48,7 @@ func TestLoadServices(t *testing.T) {
 			t.Errorf("texts %q do not show the status of %q: %q", tt.Texts(), s.name, s.status)
 		}
 	}
-	if a.winsw == "" {
+	if a.winsw.Peek() == "" {
 		t.Error("the bundled winsw.exe was not found; run `go run ./scripts/fetch-winsw` first")
 	}
 }
@@ -129,13 +131,13 @@ func TestAddService(t *testing.T) {
 	mygo.App.SetPath(mygo.PathUserData, userData)
 	t.Cleanup(func() { mygo.App.SetPath(mygo.PathUserData, "") })
 
-	a := &App{}
+	a := newApp()
 	a.load()
-	a.newName = "demo"
-	a.newExe = `C:\Tools\demo.exe`
-	a.newArgs = "-port 8080"
+	a.newName.Set("demo")
+	a.newExe.Set(`C:\Tools\demo.exe`)
+	a.newArgs.Set("-port 8080")
 	if !a.addService() {
-		t.Fatalf("addService: %s", a.dlgErr)
+		t.Fatalf("addService: %s", a.dlgErr.Peek())
 	}
 	data, err := os.ReadFile(filepath.Join(userData, "services", "demo", "demo.xml"))
 	if err != nil {
@@ -151,18 +153,18 @@ func TestAddService(t *testing.T) {
 		}
 	}
 	found := false
-	for _, s := range a.services {
+	for _, s := range a.services.Peek() {
 		if s.name == "demo" {
 			found = true
 		}
 	}
 	if !found {
-		t.Errorf("services %v do not include demo", a.services)
+		t.Errorf("services %v do not include demo", a.services.Peek())
 	}
 
 	// The same name twice is refused.
-	a.newName = "demo"
-	a.newExe = `C:\Tools\demo.exe`
+	a.newName.Set("demo")
+	a.newExe.Set(`C:\Tools\demo.exe`)
 	if a.addService() {
 		t.Error("adding the same service twice was accepted")
 	}
@@ -173,7 +175,7 @@ func TestAddServiceValidation(t *testing.T) {
 	mygo.App.SetPath(mygo.PathUserData, userData)
 	t.Cleanup(func() { mygo.App.SetPath(mygo.PathUserData, "") })
 
-	a := &App{}
+	a := newApp()
 	a.load()
 	for _, c := range []struct{ name, exe string }{
 		{"", `C:\x.exe`},
@@ -183,9 +185,12 @@ func TestAddServiceValidation(t *testing.T) {
 		{" name", `C:\x.exe`},
 		{"ok", ""},
 	} {
-		a.newName, a.newExe, a.newArgs, a.dlgErr = c.name, c.exe, "", ""
+		a.newName.Set(c.name)
+		a.newExe.Set(c.exe)
+		a.newArgs.Set("")
+		a.dlgErr.Set("")
 		a.addService()
-		if a.dlgErr == "" {
+		if a.dlgErr.Peek() == "" {
 			t.Errorf("addService(name %q, exe %q) was accepted", c.name, c.exe)
 		}
 	}
@@ -255,26 +260,28 @@ func TestEditService(t *testing.T) {
 	mygo.App.SetPath(mygo.PathUserData, userData)
 	t.Cleanup(func() { mygo.App.SetPath(mygo.PathUserData, "") })
 
-	a := &App{}
+	a := newApp()
 	a.load()
-	a.newName = "demo"
-	a.newExe = `C:\old.exe`
-	a.newArgs = "-old"
+	a.newName.Set("demo")
+	a.newExe.Set(`C:\old.exe`)
+	a.newArgs.Set("-old")
 	if !a.addService() {
-		t.Fatalf("addService: %s", a.dlgErr)
+		t.Fatalf("addService: %s", a.dlgErr.Peek())
 	}
 
 	a.openEditDialog("demo")
-	if a.dialog != dialogEdit || a.newName != "demo" || a.newExe != `C:\old.exe` || a.newArgs != "-old" {
-		t.Fatalf("edit dialog got name %q, exe %q and args %q", a.newName, a.newExe, a.newArgs)
+	if a.dialog.Peek() != dialogEdit || a.newName.Peek() != "demo" ||
+		a.newExe.Peek() != `C:\old.exe` || a.newArgs.Peek() != "-old" {
+		t.Fatalf("edit dialog got name %q, exe %q and args %q",
+			a.newName.Peek(), a.newExe.Peek(), a.newArgs.Peek())
 	}
 
 	// The ID cannot change: a name typed into the dialog is ignored.
-	a.newName = "renamed"
-	a.newExe = `C:\new.exe`
-	a.newArgs = "-new"
+	a.newName.Set("renamed")
+	a.newExe.Set(`C:\new.exe`)
+	a.newArgs.Set("-new")
 	if !a.saveService() {
-		t.Fatalf("saveService: %s", a.dlgErr)
+		t.Fatalf("saveService: %s", a.dlgErr.Peek())
 	}
 	if _, err := os.Stat(filepath.Join(userData, "services", "demo")); err != nil {
 		t.Errorf("the service directory went away: %v", err)
@@ -302,24 +309,24 @@ func TestDeleteService(t *testing.T) {
 	mygo.App.SetPath(mygo.PathUserData, userData)
 	t.Cleanup(func() { mygo.App.SetPath(mygo.PathUserData, "") })
 
-	a := &App{}
+	a := newApp()
 	a.load()
-	a.newName = "demo"
-	a.newExe = `C:\Tools\demo.exe`
+	a.newName.Set("demo")
+	a.newExe.Set(`C:\Tools\demo.exe`)
 	if !a.addService() {
-		t.Fatalf("addService: %s", a.dlgErr)
+		t.Fatalf("addService: %s", a.dlgErr.Peek())
 	}
 	dir := filepath.Join(userData, "services", "demo")
 	if _, err := os.Stat(dir); err != nil {
 		t.Fatalf("the service was not created: %v", err)
 	}
 
-	a.deleting = "demo"
+	a.deleting.Set("demo")
 	a.deleteService()
 	if _, err := os.Stat(dir); !os.IsNotExist(err) {
 		t.Errorf("the service directory remains: %v", err)
 	}
-	for _, s := range a.services {
+	for _, s := range a.services.Peek() {
 		if s.name == "demo" {
 			t.Error("the deleted service remains in the list")
 		}
@@ -327,7 +334,7 @@ func TestDeleteService(t *testing.T) {
 }
 
 func TestAvatarColor(t *testing.T) {
-	seen := map[ui.Color]bool{}
+	seen := map[style.Color]bool{}
 	for i := range avatarColors {
 		c := avatarColor(i)
 		if seen[c] {
@@ -349,7 +356,8 @@ func TestServiceWinsw(t *testing.T) {
 	if err := os.WriteFile(bundled, []byte("wrapper"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	a := &App{winsw: bundled}
+	a := newApp()
+	a.winsw.Set(bundled)
 	got, err := a.serviceWinsw()
 	if err != nil {
 		t.Fatal(err)

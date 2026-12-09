@@ -29,8 +29,9 @@ const (
 // service is a directory in the services directory, and the status of the
 // Windows service named after it.
 type service struct {
-	name   string
-	status serviceStatus
+	name      string
+	status    serviceStatus
+	hasConfig bool // whether the service has a WinSW configuration
 }
 
 // parseStatus maps what WinSW prints for a service to a serviceStatus:

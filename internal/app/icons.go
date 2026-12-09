@@ -1,9 +1,12 @@
 package app
 
-import "github.com/egoist/mygo/ui"
+import (
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+	// refreshIcon is a clockwise refresh arrow, drawn in the text color of
+	// the button that shows it.
+)
 
-// refreshIcon is a clockwise refresh arrow, drawn in the text color of
-// the button that shows it.
 var refreshIcon = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>`))
 
 // plusIcon is a plus, drawn in the text color of the button that shows it.
@@ -31,16 +34,16 @@ var (
 )
 
 // avatarColors are the colors a service's badge picks from, by its name.
-var avatarColors = []ui.Color{
-	ui.Hex("#3D9BD1"), // zenith blue
-	ui.Hex("#EE5F86"), // coral pink
-	ui.Hex("#009B8B"), // vivid green
-	ui.Hex("#CE8F24"), // orange yellow
-	ui.Hex("#9455B0"), // indigo purple
+var avatarColors = []s.Color{
+	s.Hex("#3D9BD1"), // zenith blue
+	s.Hex("#EE5F86"), // coral pink
+	s.Hex("#009B8B"), // vivid green
+	s.Hex("#CE8F24"), // orange yellow
+	s.Hex("#9455B0"), // indigo purple
 }
 
 // avatarColor picks the badge color of the service at index i, so that
 // the services in view do not share one.
-func avatarColor(i int) ui.Color {
+func avatarColor(i int) s.Color {
 	return avatarColors[i%len(avatarColors)]
 }
