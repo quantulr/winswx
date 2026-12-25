@@ -37,7 +37,7 @@ func In(locale string) Messages { return Messages{locale} }
 // Services says "Services"
 // in the language the app shows.
 func Services() string {
-	return i18n.Say(func(l string) string { return In(l).Services() })
+	return Catalog.Say("services", nil)
 }
 
 // Services says "Services"
@@ -49,7 +49,7 @@ func (msgs Messages) Services() string {
 // AddService says "Add Service"
 // in the language the app shows.
 func AddService() string {
-	return i18n.Say(func(l string) string { return In(l).AddService() })
+	return Catalog.Say("addService", nil)
 }
 
 // AddService says "Add Service"
@@ -61,7 +61,7 @@ func (msgs Messages) AddService() string {
 // EditService says "Edit Service"
 // in the language the app shows.
 func EditService() string {
-	return i18n.Say(func(l string) string { return In(l).EditService() })
+	return Catalog.Say("editService", nil)
 }
 
 // EditService says "Edit Service"
@@ -73,7 +73,7 @@ func (msgs Messages) EditService() string {
 // Refresh says "Refresh"
 // in the language the app shows.
 func Refresh() string {
-	return i18n.Say(func(l string) string { return In(l).Refresh() })
+	return Catalog.Say("refresh", nil)
 }
 
 // Refresh says "Refresh"
@@ -85,7 +85,7 @@ func (msgs Messages) Refresh() string {
 // NoServices says "No services yet."
 // in the language the app shows.
 func NoServices() string {
-	return i18n.Say(func(l string) string { return In(l).NoServices() })
+	return Catalog.Say("noServices", nil)
 }
 
 // NoServices says "No services yet."
@@ -97,7 +97,7 @@ func (msgs Messages) NoServices() string {
 // WinswMissing says "winsw.exe missing"
 // in the language the app shows.
 func WinswMissing() string {
-	return i18n.Say(func(l string) string { return In(l).WinswMissing() })
+	return Catalog.Say("winswMissing", nil)
 }
 
 // WinswMissing says "winsw.exe missing"
@@ -109,7 +109,7 @@ func (msgs Messages) WinswMissing() string {
 // Working says "Working…"
 // in the language the app shows.
 func Working() string {
-	return i18n.Say(func(l string) string { return In(l).Working() })
+	return Catalog.Say("working", nil)
 }
 
 // Working says "Working…"
@@ -121,7 +121,7 @@ func (msgs Messages) Working() string {
 // StatusChecking says "Checking…"
 // in the language the app shows.
 func StatusChecking() string {
-	return i18n.Say(func(l string) string { return In(l).StatusChecking() })
+	return Catalog.Say("statusChecking", nil)
 }
 
 // StatusChecking says "Checking…"
@@ -133,7 +133,7 @@ func (msgs Messages) StatusChecking() string {
 // StatusRunning says "Running"
 // in the language the app shows.
 func StatusRunning() string {
-	return i18n.Say(func(l string) string { return In(l).StatusRunning() })
+	return Catalog.Say("statusRunning", nil)
 }
 
 // StatusRunning says "Running"
@@ -145,7 +145,7 @@ func (msgs Messages) StatusRunning() string {
 // StatusStopped says "Stopped"
 // in the language the app shows.
 func StatusStopped() string {
-	return i18n.Say(func(l string) string { return In(l).StatusStopped() })
+	return Catalog.Say("statusStopped", nil)
 }
 
 // StatusStopped says "Stopped"
@@ -157,7 +157,7 @@ func (msgs Messages) StatusStopped() string {
 // StatusStarting says "Starting"
 // in the language the app shows.
 func StatusStarting() string {
-	return i18n.Say(func(l string) string { return In(l).StatusStarting() })
+	return Catalog.Say("statusStarting", nil)
 }
 
 // StatusStarting says "Starting"
@@ -169,7 +169,7 @@ func (msgs Messages) StatusStarting() string {
 // StatusStopping says "Stopping"
 // in the language the app shows.
 func StatusStopping() string {
-	return i18n.Say(func(l string) string { return In(l).StatusStopping() })
+	return Catalog.Say("statusStopping", nil)
 }
 
 // StatusStopping says "Stopping"
@@ -181,7 +181,7 @@ func (msgs Messages) StatusStopping() string {
 // StatusPaused says "Paused"
 // in the language the app shows.
 func StatusPaused() string {
-	return i18n.Say(func(l string) string { return In(l).StatusPaused() })
+	return Catalog.Say("statusPaused", nil)
 }
 
 // StatusPaused says "Paused"
@@ -193,7 +193,7 @@ func (msgs Messages) StatusPaused() string {
 // StatusNotInstalled says "Not installed"
 // in the language the app shows.
 func StatusNotInstalled() string {
-	return i18n.Say(func(l string) string { return In(l).StatusNotInstalled() })
+	return Catalog.Say("statusNotInstalled", nil)
 }
 
 // StatusNotInstalled says "Not installed"
@@ -205,7 +205,7 @@ func (msgs Messages) StatusNotInstalled() string {
 // StatusUnknown says "Unknown"
 // in the language the app shows.
 func StatusUnknown() string {
-	return i18n.Say(func(l string) string { return In(l).StatusUnknown() })
+	return Catalog.Say("statusUnknown", nil)
 }
 
 // StatusUnknown says "Unknown"
@@ -217,7 +217,7 @@ func (msgs Messages) StatusUnknown() string {
 // Start says "Start"
 // in the language the app shows.
 func Start() string {
-	return i18n.Say(func(l string) string { return In(l).Start() })
+	return Catalog.Say("start", nil)
 }
 
 // Start says "Start"
@@ -229,7 +229,7 @@ func (msgs Messages) Start() string {
 // Stop says "Stop"
 // in the language the app shows.
 func Stop() string {
-	return i18n.Say(func(l string) string { return In(l).Stop() })
+	return Catalog.Say("stop", nil)
 }
 
 // Stop says "Stop"
@@ -241,7 +241,7 @@ func (msgs Messages) Stop() string {
 // Install says "Install"
 // in the language the app shows.
 func Install() string {
-	return i18n.Say(func(l string) string { return In(l).Install() })
+	return Catalog.Say("install", nil)
 }
 
 // Install says "Install"
@@ -253,7 +253,7 @@ func (msgs Messages) Install() string {
 // Restart says "Restart"
 // in the language the app shows.
 func Restart() string {
-	return i18n.Say(func(l string) string { return In(l).Restart() })
+	return Catalog.Say("restart", nil)
 }
 
 // Restart says "Restart"
@@ -265,7 +265,7 @@ func (msgs Messages) Restart() string {
 // Uninstall says "Uninstall"
 // in the language the app shows.
 func Uninstall() string {
-	return i18n.Say(func(l string) string { return In(l).Uninstall() })
+	return Catalog.Say("uninstall", nil)
 }
 
 // Uninstall says "Uninstall"
@@ -277,7 +277,7 @@ func (msgs Messages) Uninstall() string {
 // More says "More"
 // in the language the app shows.
 func More() string {
-	return i18n.Say(func(l string) string { return In(l).More() })
+	return Catalog.Say("more", nil)
 }
 
 // More says "More"
@@ -289,7 +289,7 @@ func (msgs Messages) More() string {
 // Edit says "Edit…"
 // in the language the app shows.
 func Edit() string {
-	return i18n.Say(func(l string) string { return In(l).Edit() })
+	return Catalog.Say("edit", nil)
 }
 
 // Edit says "Edit…"
@@ -301,7 +301,7 @@ func (msgs Messages) Edit() string {
 // Delete says "Delete…"
 // in the language the app shows.
 func Delete() string {
-	return i18n.Say(func(l string) string { return In(l).Delete() })
+	return Catalog.Say("delete", nil)
 }
 
 // Delete says "Delete…"
@@ -313,7 +313,7 @@ func (msgs Messages) Delete() string {
 // Cancel says "Cancel"
 // in the language the app shows.
 func Cancel() string {
-	return i18n.Say(func(l string) string { return In(l).Cancel() })
+	return Catalog.Say("cancel", nil)
 }
 
 // Cancel says "Cancel"
@@ -325,7 +325,7 @@ func (msgs Messages) Cancel() string {
 // Add says "Add"
 // in the language the app shows.
 func Add() string {
-	return i18n.Say(func(l string) string { return In(l).Add() })
+	return Catalog.Say("add", nil)
 }
 
 // Add says "Add"
@@ -337,7 +337,7 @@ func (msgs Messages) Add() string {
 // Save says "Save"
 // in the language the app shows.
 func Save() string {
-	return i18n.Say(func(l string) string { return In(l).Save() })
+	return Catalog.Say("save", nil)
 }
 
 // Save says "Save"
@@ -349,7 +349,7 @@ func (msgs Messages) Save() string {
 // Browse says "Browse…"
 // in the language the app shows.
 func Browse() string {
-	return i18n.Say(func(l string) string { return In(l).Browse() })
+	return Catalog.Say("browse", nil)
 }
 
 // Browse says "Browse…"
@@ -361,7 +361,7 @@ func (msgs Messages) Browse() string {
 // DeleteAction says "Delete"
 // in the language the app shows.
 func DeleteAction() string {
-	return i18n.Say(func(l string) string { return In(l).DeleteAction() })
+	return Catalog.Say("deleteAction", nil)
 }
 
 // DeleteAction says "Delete"
@@ -373,7 +373,7 @@ func (msgs Messages) DeleteAction() string {
 // ServiceName says "Service name"
 // in the language the app shows.
 func ServiceName() string {
-	return i18n.Say(func(l string) string { return In(l).ServiceName() })
+	return Catalog.Say("serviceName", nil)
 }
 
 // ServiceName says "Service name"
@@ -385,7 +385,7 @@ func (msgs Messages) ServiceName() string {
 // ArgumentsOptional says "Arguments (optional)"
 // in the language the app shows.
 func ArgumentsOptional() string {
-	return i18n.Say(func(l string) string { return In(l).ArgumentsOptional() })
+	return Catalog.Say("argumentsOptional", nil)
 }
 
 // ArgumentsOptional says "Arguments (optional)"
@@ -397,7 +397,7 @@ func (msgs Messages) ArgumentsOptional() string {
 // ServiceIDReadOnly says "The service ID cannot be changed"
 // in the language the app shows.
 func ServiceIDReadOnly() string {
-	return i18n.Say(func(l string) string { return In(l).ServiceIDReadOnly() })
+	return Catalog.Say("serviceIDReadOnly", nil)
 }
 
 // ServiceIDReadOnly says "The service ID cannot be changed"
@@ -409,7 +409,7 @@ func (msgs Messages) ServiceIDReadOnly() string {
 // Language says "Language"
 // in the language the app shows.
 func Language() string {
-	return i18n.Say(func(l string) string { return In(l).Language() })
+	return Catalog.Say("language", nil)
 }
 
 // Language says "Language"
@@ -421,7 +421,7 @@ func (msgs Messages) Language() string {
 // DeleteTitle says "Delete “{name}”?"
 // in the language the app shows.
 func DeleteTitle(name string) string {
-	return i18n.Say(func(l string) string { return In(l).DeleteTitle(name) })
+	return Catalog.Say("deleteTitle", map[string]any{"name": name})
 }
 
 // DeleteTitle says "Delete “{name}”?"
@@ -433,7 +433,7 @@ func (msgs Messages) DeleteTitle(name string) string {
 // DeleteMessage says "This removes its configuration and logs from the services folder."
 // in the language the app shows.
 func DeleteMessage() string {
-	return i18n.Say(func(l string) string { return In(l).DeleteMessage() })
+	return Catalog.Say("deleteMessage", nil)
 }
 
 // DeleteMessage says "This removes its configuration and logs from the services folder."
@@ -445,7 +445,7 @@ func (msgs Messages) DeleteMessage() string {
 // ServiceExists says "A service named {name} already exists."
 // in the language the app shows.
 func ServiceExists(name string) string {
-	return i18n.Say(func(l string) string { return In(l).ServiceExists(name) })
+	return Catalog.Say("serviceExists", map[string]any{"name": name})
 }
 
 // ServiceExists says "A service named {name} already exists."
@@ -457,7 +457,7 @@ func (msgs Messages) ServiceExists(name string) string {
 // ErrNeedsName says "The service needs a name."
 // in the language the app shows.
 func ErrNeedsName() string {
-	return i18n.Say(func(l string) string { return In(l).ErrNeedsName() })
+	return Catalog.Say("errNeedsName", nil)
 }
 
 // ErrNeedsName says "The service needs a name."
@@ -469,7 +469,7 @@ func (msgs Messages) ErrNeedsName() string {
 // ErrNameDots says "The service needs a name other than . or .."
 // in the language the app shows.
 func ErrNameDots() string {
-	return i18n.Say(func(l string) string { return In(l).ErrNameDots() })
+	return Catalog.Say("errNameDots", nil)
 }
 
 // ErrNameDots says "The service needs a name other than . or .."
@@ -481,7 +481,7 @@ func (msgs Messages) ErrNameDots() string {
 // ErrNameEndsInSpace says "The service name cannot start or end with a space."
 // in the language the app shows.
 func ErrNameEndsInSpace() string {
-	return i18n.Say(func(l string) string { return In(l).ErrNameEndsInSpace() })
+	return Catalog.Say("errNameEndsInSpace", nil)
 }
 
 // ErrNameEndsInSpace says "The service name cannot start or end with a space."
@@ -493,7 +493,7 @@ func (msgs Messages) ErrNameEndsInSpace() string {
 // ErrNameChars says "The service name cannot contain path separators or the characters : * ? < > |"
 // in the language the app shows.
 func ErrNameChars() string {
-	return i18n.Say(func(l string) string { return In(l).ErrNameChars() })
+	return Catalog.Say("errNameChars", nil)
 }
 
 // ErrNameChars says "The service name cannot contain path separators or the characters : * ? < > |"
@@ -505,7 +505,7 @@ func (msgs Messages) ErrNameChars() string {
 // ErrNameControl says "The service name cannot contain control characters."
 // in the language the app shows.
 func ErrNameControl() string {
-	return i18n.Say(func(l string) string { return In(l).ErrNameControl() })
+	return Catalog.Say("errNameControl", nil)
 }
 
 // ErrNameControl says "The service name cannot contain control characters."
@@ -517,7 +517,7 @@ func (msgs Messages) ErrNameControl() string {
 // ErrNameReserved says "The service name is reserved on Windows."
 // in the language the app shows.
 func ErrNameReserved() string {
-	return i18n.Say(func(l string) string { return In(l).ErrNameReserved() })
+	return Catalog.Say("errNameReserved", nil)
 }
 
 // ErrNameReserved says "The service name is reserved on Windows."
@@ -529,7 +529,7 @@ func (msgs Messages) ErrNameReserved() string {
 // ErrExecutable says "The executable is required."
 // in the language the app shows.
 func ErrExecutable() string {
-	return i18n.Say(func(l string) string { return In(l).ErrExecutable() })
+	return Catalog.Say("errExecutable", nil)
 }
 
 // ErrExecutable says "The executable is required."
@@ -541,7 +541,7 @@ func (msgs Messages) ErrExecutable() string {
 // ErrServicesDir says "The services directory is not available."
 // in the language the app shows.
 func ErrServicesDir() string {
-	return i18n.Say(func(l string) string { return In(l).ErrServicesDir() })
+	return Catalog.Say("errServicesDir", nil)
 }
 
 // ErrServicesDir says "The services directory is not available."
@@ -553,7 +553,7 @@ func (msgs Messages) ErrServicesDir() string {
 // ErrNoConfig says "This service has no WinSW configuration file."
 // in the language the app shows.
 func ErrNoConfig() string {
-	return i18n.Say(func(l string) string { return In(l).ErrNoConfig() })
+	return Catalog.Say("errNoConfig", nil)
 }
 
 // ErrNoConfig says "This service has no WinSW configuration file."
@@ -565,7 +565,7 @@ func (msgs Messages) ErrNoConfig() string {
 // ViewLogs says "View Logs…"
 // in the language the app shows.
 func ViewLogs() string {
-	return i18n.Say(func(l string) string { return In(l).ViewLogs() })
+	return Catalog.Say("viewLogs", nil)
 }
 
 // ViewLogs says "View Logs…"
@@ -577,7 +577,7 @@ func (msgs Messages) ViewLogs() string {
 // Logs says "Logs"
 // in the language the app shows.
 func Logs() string {
-	return i18n.Say(func(l string) string { return In(l).Logs() })
+	return Catalog.Say("logs", nil)
 }
 
 // Logs says "Logs"
@@ -589,7 +589,7 @@ func (msgs Messages) Logs() string {
 // NoLogs says "No log files yet."
 // in the language the app shows.
 func NoLogs() string {
-	return i18n.Say(func(l string) string { return In(l).NoLogs() })
+	return Catalog.Say("noLogs", nil)
 }
 
 // NoLogs says "No log files yet."
@@ -601,7 +601,7 @@ func (msgs Messages) NoLogs() string {
 // LogsEmpty says "(empty)"
 // in the language the app shows.
 func LogsEmpty() string {
-	return i18n.Say(func(l string) string { return In(l).LogsEmpty() })
+	return Catalog.Say("logsEmpty", nil)
 }
 
 // LogsEmpty says "(empty)"
@@ -613,7 +613,7 @@ func (msgs Messages) LogsEmpty() string {
 // LogsTruncated says "Showing the last 64 KB."
 // in the language the app shows.
 func LogsTruncated() string {
-	return i18n.Say(func(l string) string { return In(l).LogsTruncated() })
+	return Catalog.Say("logsTruncated", nil)
 }
 
 // LogsTruncated says "Showing the last 64 KB."
@@ -625,7 +625,7 @@ func (msgs Messages) LogsTruncated() string {
 // Close says "Close"
 // in the language the app shows.
 func Close() string {
-	return i18n.Say(func(l string) string { return In(l).Close() })
+	return Catalog.Say("close", nil)
 }
 
 // Close says "Close"
@@ -637,7 +637,7 @@ func (msgs Messages) Close() string {
 // FirewallNoticeTitle says "Firewall settings"
 // in the language the app shows.
 func FirewallNoticeTitle() string {
-	return i18n.Say(func(l string) string { return In(l).FirewallNoticeTitle() })
+	return Catalog.Say("firewallNoticeTitle", nil)
 }
 
 // FirewallNoticeTitle says "Firewall settings"
@@ -649,7 +649,7 @@ func (msgs Messages) FirewallNoticeTitle() string {
 // FirewallNoticeMessage says "If a service accepts connections from other computers, run the service's executable manually once and Windows will as…"
 // in the language the app shows.
 func FirewallNoticeMessage() string {
-	return i18n.Say(func(l string) string { return In(l).FirewallNoticeMessage() })
+	return Catalog.Say("firewallNoticeMessage", nil)
 }
 
 // FirewallNoticeMessage says "If a service accepts connections from other computers, run the service's executable manually once and Windows will as…"
@@ -661,7 +661,7 @@ func (msgs Messages) FirewallNoticeMessage() string {
 // FirewallNoticeAction says "Open Firewall Settings"
 // in the language the app shows.
 func FirewallNoticeAction() string {
-	return i18n.Say(func(l string) string { return In(l).FirewallNoticeAction() })
+	return Catalog.Say("firewallNoticeAction", nil)
 }
 
 // FirewallNoticeAction says "Open Firewall Settings"
@@ -673,7 +673,7 @@ func (msgs Messages) FirewallNoticeAction() string {
 // GotIt says "Got it"
 // in the language the app shows.
 func GotIt() string {
-	return i18n.Say(func(l string) string { return In(l).GotIt() })
+	return Catalog.Say("gotIt", nil)
 }
 
 // GotIt says "Got it"
